@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.3 - Documents and semester history
+**Fixed**
+- The Documents page no longer looks empty after the course you were filtering by is renamed, deleted or archived.
+- Searching documents also finds files by course name.
+- Semester history shows official semester names in your language, and leaves out courses with nothing recorded.
+- Settings no longer offers to turn on notifications that the browser has blocked.
+
 ## 5.2 - Small fixes
 **Fixed**
 - An app left open overnight now moves on to the new day.

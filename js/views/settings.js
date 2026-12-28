@@ -18,7 +18,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => activeSemesterName();
 
-export const APP_VERSION = '5.2';
+export const APP_VERSION = '5.3';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -37,7 +37,7 @@ function reminders() {
       : t('remind.help');
   const on = store.prefs.reminders && permission() === 'granted';
   return group(t('settings.reminders'), 'bell', html`
-    ${setting(t('remind.notifications'), state, supported() ? button('toggle-reminders', t(on ? 'common.turnOff' : 'common.turnOn'), 'bell', on ? '' : 'primary') : '')}
+    ${setting(t('remind.notifications'), state, supported() && permission() !== 'denied' ? button('toggle-reminders', t(on ? 'common.turnOff' : 'common.turnOn'), 'bell', on ? '' : 'primary') : '')}
     ${setting(t('remind.lead'), t('remind.leadHelp'), html`<select class="input" id="lead-days" data-change="lead-days" style="flex:0 0 auto;width:auto" aria-label="${t('remind.lead')}">
       ${[1, 2, 3, 5, 7, 14].map(n => html`<option value="${n}" ${store.prefs.leadDays === n ? 'selected' : ''}>${t('remind.days', { n })}</option>`)}</select>`)}
     ${setting(t('calendar.export'), t('calendar.exportHelp'), button('export-calendar', t('common.download'), 'calendar-plus'))}`);

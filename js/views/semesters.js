@@ -11,11 +11,17 @@ import { openModal, closeModal, confirmDialog } from '../ui/modal.js';
 import { openArchiveForm, openProfileForm } from '../ui/forms.js';
 import { openWrapUp } from '../ui/wrapup.js';
 import { toast } from '../ui/toast.js';
-import { activeSemesterName, activeTermLabel } from '../ui/terms.js';
+import { activeSemesterName, activeTermLabel, semesterName } from '../ui/terms.js';
+import { slotFromName } from '../core/results.js';
 import { icon } from '../ui/icons.js';
 import { fileRow } from './documents.js';
 
 const archivedOn = s => (s.archivedAt ? new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(s.archivedAt)) : '');
+/** An official name follows the chosen language; a name you typed stays as typed. */
+const nameOf = s => {
+  const slot = slotFromName(s.name);
+  return slot ? semesterName(slot.program, slot.number) : s.name;
+};
 const filesOf = id => store.data.documents.filter(d => d.semesterId === id);
 const stats = (courses, tasks, exams, files) => {
   const n = counts(tasks);
@@ -28,7 +34,7 @@ const stats = (courses, tasks, exams, files) => {
 function card(s) {
   const button = (action, label, extra = '') => html`<button type="button" class="btn sm ${extra}" data-action="${action}" data-id="${s.id}">${label}</button>`;
   return html`<section class="card stack">
-    <div><h3>${s.name}</h3><p class="muted">${t('semester.archivedOn', { date: archivedOn(s) })}</p></div>
+    <div><h3>${nameOf(s)}</h3><p class="muted">${t('semester.archivedOn', { date: archivedOn(s) })}</p></div>
     ${stats(s.courses, s.tasks, s.exams, filesOf(s.id).length)}
     <div class="row">${button('view-semester', t('common.view'), 'primary')}${button('wrap-semester', t('wrap.button'))}${button('restore-semester', t('semester.restore'))}${button('delete-semester', t('common.delete'), 'ghost')}</div>
   </section>`;
@@ -53,10 +59,11 @@ function view(id) {
   if (!s) return;
   const files = filesOf(id);
   openModal({
-    title: s.name,
+    title: nameOf(s),
     wide: true,
     body: html`${s.courses.map(course => {
       const items = [...s.tasks.filter(x => x.course === course.id), ...s.exams.filter(x => x.course === course.id).map(x => ({ ...x, isExam: true }))];
+      if (!items.length) return '';
       return html`<section><h3>${course.id} · ${courseName(course)}</h3>
         <div class="table-wrap"><table><tbody>${items.map(item => html`<tr>
           <td>${item.isExam ? t('exam.final') : item.title}</td>
@@ -73,7 +80,7 @@ export const actions = {
   'view-semester': button => view(button.dataset.id),
   'wrap-semester': button => {
     const s = store.data.semesters.find(x => x.id === button.dataset.id);
-    if (s) openWrapUp(s, filesOf(s.id).length);
+    if (s) openWrapUp({ ...s, name: nameOf(s) }, filesOf(s.id).length);
   },
   'restore-semester': button => {
     if (!restoreSemester(store.data, button.dataset.id)) return toast(t('semester.restoreBlocked', { name: activeSemesterName() }));
@@ -83,7 +90,7 @@ export const actions = {
   'delete-semester': async button => {
     const s = store.data.semesters.find(x => x.id === button.dataset.id);
     if (!s) return;
-    const ok = await confirmDialog({ title: t('semester.deleteTitle', { name: s.name }), message: t('semester.deleteMessage'), confirm: t('common.delete') });
+    const ok = await confirmDialog({ title: t('semester.deleteTitle', { name: nameOf(s) }), message: t('semester.deleteMessage'), confirm: t('common.delete') });
     if (!ok) return;
     try { await exportBackup(); } catch (error) { return toast(error.message); }
     const files = filesOf(s.id);

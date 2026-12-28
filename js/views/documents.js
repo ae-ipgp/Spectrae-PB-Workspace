@@ -66,7 +66,7 @@ export function fileRow(doc) {
 
 function list() {
   const query = filters.search.trim().toLowerCase();
-  const documents = currentDocuments(store.data).filter(d => !query || `${d.name} ${d.notes} ${d.course}`.toLowerCase().includes(query));
+  const documents = currentDocuments(store.data).filter(d => !query || `${d.name} ${d.notes} ${d.course} ${courseName(store.data.courses.find(c => c.id === d.course))}`.toLowerCase().includes(query));
   const courses = store.data.courses
     .filter(c => filters.course === 'all' || c.id === filters.course)
     .filter(c => !query || documents.some(d => d.course === c.id));
@@ -86,6 +86,8 @@ function list() {
 }
 
 export function render() {
+  // A course that was renamed, deleted or archived must not keep hiding every file.
+  if (filters.course !== 'all' && !store.data.courses.some(c => c.id === filters.course)) filters.course = 'all';
   const documents = currentDocuments(store.data);
   return html`${pageHead(t('nav.documents'), t('docs.summary', { n: documents.length }),
     html`<button type="button" class="btn primary" data-action="add-document">${icon('plus')}${t('docs.upload')}</button>`)}
