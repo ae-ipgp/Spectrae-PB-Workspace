@@ -9,6 +9,7 @@ import { exportBackup } from '../services/backup.js';
 import { pageHead, empty, date, courseName } from '../ui/components.js';
 import { openModal, closeModal, confirmDialog } from '../ui/modal.js';
 import { openArchiveForm, openProfileForm } from '../ui/forms.js';
+import { openWrapUp } from '../ui/wrapup.js';
 import { toast } from '../ui/toast.js';
 import { activeSemesterName, activeTermLabel } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
@@ -29,7 +30,7 @@ function card(s) {
   return html`<section class="card stack">
     <div><h3>${s.name}</h3><p class="muted">${t('semester.archivedOn', { date: archivedOn(s) })}</p></div>
     ${stats(s.courses, s.tasks, s.exams, filesOf(s.id).length)}
-    <div class="row">${button('view-semester', t('common.view'), 'primary')}${button('restore-semester', t('semester.restore'))}${button('delete-semester', t('common.delete'), 'ghost')}</div>
+    <div class="row">${button('view-semester', t('common.view'), 'primary')}${button('wrap-semester', t('wrap.button'))}${button('restore-semester', t('semester.restore'))}${button('delete-semester', t('common.delete'), 'ghost')}</div>
   </section>`;
 }
 
@@ -70,6 +71,10 @@ export const actions = {
   'archive-semester': () => openArchiveForm(),
   'edit-profile': () => openProfileForm(),
   'view-semester': button => view(button.dataset.id),
+  'wrap-semester': button => {
+    const s = store.data.semesters.find(x => x.id === button.dataset.id);
+    if (s) openWrapUp(s, filesOf(s.id).length);
+  },
   'restore-semester': button => {
     if (!restoreSemester(store.data, button.dataset.id)) return toast(t('semester.restoreBlocked', { name: activeSemesterName() }));
     save();

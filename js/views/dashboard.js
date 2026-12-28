@@ -7,6 +7,7 @@ import { store } from '../store.js';
 import { sync, project } from '../services/sync.js';
 import { pageHead, empty, courseOf, courseTag, dateBlock, relativeDay, date, time, courseName } from '../ui/components.js';
 import { activeSemesterName } from '../ui/terms.js';
+import { streakCard } from '../ui/streaks.js';
 import { icon } from '../ui/icons.js';
 
 /** "All done" only makes sense when there were tasks to do. */
@@ -121,6 +122,7 @@ export function render() {
               <span class="spread"><b>${courseName(course)}</b><small>${done}/${tasks.length}</small></span>
               <span class="bar"><span style="width:${tasks.length ? (done / tasks.length) * 100 : 0}%"></span></span></button>`;
           }) : empty(t('course.none'), t('course.noneHelp'), html`<button type="button" class="btn sm" data-action="add-course">${t('course.add')}</button>`, 'book')}</div></section>
+        ${streakCard()}
       </div>
     </div>`;
 }

@@ -1,5 +1,5 @@
 // Data shapes, defaults and pure operations on academic records.
-import { isDate, isTime } from './dates.js';
+import { isDate, isTime, today } from './dates.js';
 import { GRADES, PROGRAMME_NAMES } from './results.js';
 import { PROGRAMMES } from '../config.js';
 
@@ -85,7 +85,7 @@ export function normalizeTask(t) {
   // An old "submitted" record meant completed AND handed in.
   const completed = typeof t.completed === 'boolean' ? t.completed : t.status === 'completed' || t.status === 'submitted';
   const submitted = typeof t.submitted === 'boolean' ? t.submitted : t.status === 'submitted';
-  return {
+  const task = {
     ...t, completed, submitted,
     status: submitted ? 'submitted' : completed ? 'completed' : 'pending',
     due: isDate(t.due) ? t.due : '',
@@ -93,6 +93,9 @@ export function normalizeTask(t) {
     group: text(t.group, 160), notes: text(t.notes, 1200), number: text(t.number, 20),
     links: normalizeLinks(t.links), checklist: normalizeChecklist(t.checklist)
   };
+  // The day it was finished. Left out entirely when unknown, so older records are not rewritten.
+  if (!(isDate(t.doneAt) && (completed || submitted))) delete task.doneAt;
+  return task;
 }
 
 export const MAX_TOPIC = 20;
@@ -227,7 +230,10 @@ export const sortDue = (a, b) =>
   || String(a.title).localeCompare(String(b.title));
 
 export function setTaskFlags(t, flags) {
+  const was = t.completed || t.submitted;
   Object.assign(t, flags);
+  if (!(t.completed || t.submitted)) delete t.doneAt;
+  else if (!was) t.doneAt = today();
   t.status = t.submitted ? 'submitted' : t.completed ? 'completed' : 'pending';
   return t;
 }

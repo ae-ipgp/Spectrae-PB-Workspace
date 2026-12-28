@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.13 - Wrap-up card, streaks and badges
+**Added**
+- Ending a semester shows a summary of what was finished; it can be reopened from the semester history.
+- The dashboard shows a study streak and badges from finished tasks and focus sessions. Focus history stays on the device.
+
 ## 4.12 - Target calculator and revision tracker
 **Added**
 - Results: a target PNGK calculator shows the average needed in the semesters left, with the class targets one tap away.

@@ -2,20 +2,22 @@
 import { html } from '../core/html.js';
 import { today } from '../core/dates.js';
 import { t } from '../i18n/index.js';
-import { readJSON, writeJSON } from '../store.js';
+import { save, readJSON, writeJSON } from '../store.js';
 import { supported, permission } from '../services/notify.js';
 import { toast } from './toast.js';
 import { icon } from './icons.js';
 
 const KEY = 'pb-ws-focus';
 const LENGTH = { focus: 25 * 60, break: 5 * 60 };
-let state = { open: false, mode: 'focus', left: LENGTH.focus, end: 0, sessions: 0, day: '', ...readJSON(KEY, {}) };
+let state = { open: false, mode: 'focus', left: LENGTH.focus, end: 0, sessions: 0, day: '', log: {}, ...readJSON(KEY, {}) };
 let ticker = null;
 
 const root = () => document.getElementById('focus-root');
 const remaining = () => (state.end ? Math.max(0, Math.round((state.end - Date.now()) / 1000)) : state.left);
 const clock = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 const persist = () => writeJSON(KEY, state);
+/** Finished focus sessions per day, kept on this device. */
+export const focusLog = () => ({ ...state.log });
 
 export function renderFocus() {
   if (state.day !== today()) Object.assign(state, { day: today(), sessions: 0 });
@@ -40,11 +42,16 @@ function tick() {
   if (left > 0) return;
   clearInterval(ticker);
   const finished = state.mode;
-  if (finished === 'focus') state.sessions++;
+  if (finished === 'focus') {
+    state.sessions++;
+    state.log[today()] = (state.log[today()] || 0) + 1;
+  }
   const mode = finished === 'focus' ? 'break' : 'focus';
   Object.assign(state, { mode, left: LENGTH[mode], end: 0, open: true });
   persist();
   renderFocus();
+  // The dashboard shows the streak, so redraw it.
+  if (finished === 'focus' && ['', '#/'].includes(location.hash)) save();
   const message = t(finished === 'focus' ? 'focus.doneFocus' : 'focus.doneBreak');
   toast(message);
   if (supported() && permission() === 'granted' && document.hidden) {

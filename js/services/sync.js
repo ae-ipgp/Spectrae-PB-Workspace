@@ -155,7 +155,7 @@ export async function logout({ wipe = false } = {}) {
   if (!wipe) return;
   await Promise.all(store.data.documents.map(d => purgeFile(d.id).catch(() => {})));
   try {
-    for (const key of [STASH + config.lastUid, SNAPSHOT, 'pb-ws-pre-v4', 'pb-ws-notified']) localStorage.removeItem(key);
+    for (const key of [STASH + config.lastUid, SNAPSHOT, 'pb-ws-pre-v4', 'pb-ws-notified', 'pb-ws-focus']) localStorage.removeItem(key);
   } catch { /* ignore */ }
   wipeDrive();
   config.lastUid = '';

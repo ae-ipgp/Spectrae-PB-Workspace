@@ -1,6 +1,7 @@
 // Add / edit dialogs. Saving calls `save()`, which redraws the page and queues cloud sync.
 import { courseName, markFresh } from './components.js';
 import { celebrateDone } from './finish.js';
+import { openWrapUp } from './wrapup.js';
 import { html } from '../core/html.js';
 import { today } from '../core/dates.js';
 import {
@@ -520,11 +521,11 @@ export function openArchiveForm() {
       const name = form.elements.name.value.trim();
       if (!name) return t('error.semesterName');
       const finished = slotFromName(name) || slotOfRecords(store.data);
-      archiveSemester(store.data, name, { keepCourses: form.elements.keepCourses.checked });
+      const semester = archiveSemester(store.data, name, { keepCourses: form.elements.keepCourses.checked });
       save();
       toast(t('toast.archived'));
-      // The old semester is closed: offer to open the next one straight away.
-      openNewSemesterForm(finished);
+      // The old semester is closed: show what was done, then offer to open the next one.
+      openWrapUp(semester, store.data.documents.filter(d => d.semesterId === semester.id).length, () => openNewSemesterForm(finished));
       return false;
     }
   });
