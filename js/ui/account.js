@@ -89,6 +89,7 @@ export function openAccount() {
 
   openModal({
     title: t('account.title'),
+    guard: false,
     body,
     actions: signedIn
       ? html`<button type="button" class="btn danger push" data-action="sign-out-wipe">${t('account.signOutWipe')}</button>

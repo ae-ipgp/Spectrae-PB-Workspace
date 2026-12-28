@@ -81,6 +81,30 @@ export function followingSlot(slot) {
   return next ? { program: next, number: 1 } : null;
 }
 
+const rank = slot => PROGRAMME_NAMES.indexOf(slot.program) * 100 + slot.number;
+export const isEarlier = (a, b) => Boolean(a && b) && rank(a) < rank(b);
+
+/** The slot behind an official name in either language; null for a name the user made up. */
+export function slotFromName(name) {
+  const found = /^(PPISMP|PISMP) · (?:Tahun|Year) (\d) Semester (I{1,3})$/.exec(String(name || '').trim());
+  if (!found) return null;
+  const number = (Number(found[2]) - 1) * 3 + found[3].length;
+  return number >= 1 && number <= PROGRAMMES[found[1]].semesters ? { program: found[1], number } : null;
+}
+
+/** The semester the dated tasks and exams belong to (the latest date decides). */
+export function slotOfRecords({ tasks = [], exams = [] }) {
+  const latest = [...tasks.map(x => x.due), ...exams.map(x => x.date)].filter(Boolean).sort().at(-1);
+  return latest ? currentSlot(latest) : null;
+}
+
+/** What to offer after ending `ended`: the one after it, but never one the calendar has already passed. */
+export function suggestedSlot(ended, day) {
+  const now = currentSlot(day);
+  const next = ended ? followingSlot(ended) : now;
+  return isEarlier(next, now) ? now : next;
+}
+
 /** A course's credit hours are the last digit of its code: PKUK6013 is 3, MPU6122 is 2. */
 export function creditFromCode(code) {
   const digit = /\d{3}([1-9])\s*$/.exec(String(code || ''));

@@ -4,7 +4,8 @@ import { cleanUrl, isSupabaseUrl, isPublicSupabaseKey } from '../core/keys.js';
 import { clone, emptyData, normalizeData } from '../core/model.js';
 import { queueChanges, queueAll, mergeRemote, accountAction, stable } from '../core/sync-core.js';
 import { store, replaceData, readJSON, writeJSON } from '../store.js';
-import { forget as forgetDrive, readQueue, writeQueue } from './drive.js';
+import { forget as forgetDrive, wipeDrive, readQueue, writeQueue } from './drive.js';
+import { purgeFile } from './files.js';
 
 const SETTINGS = 'pb-workspace-live-config-v32';
 const STATE = 'pb-workspace-live-pending-v32';
@@ -152,7 +153,11 @@ export async function logout({ wipe = false } = {}) {
   if (client) await client.auth.signOut();
   drop();
   if (!wipe) return;
-  try { localStorage.removeItem(STASH + config.lastUid); localStorage.removeItem(SNAPSHOT); } catch { /* ignore */ }
+  await Promise.all(store.data.documents.map(d => purgeFile(d.id).catch(() => {})));
+  try {
+    for (const key of [STASH + config.lastUid, SNAPSHOT, 'pb-ws-pre-v4', 'pb-ws-notified']) localStorage.removeItem(key);
+  } catch { /* ignore */ }
+  wipeDrive();
   config.lastUid = '';
   persistConfig();
   versions = {};

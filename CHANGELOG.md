@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.11 - Fixes and polish
+**Fixed**
+- Restoring a semester keeps courses added since it was archived.
+- The suggested new semester follows the one just ended, and an official semester name moves on with the calendar.
+- "Sign out and remove from device" also removes stored files and old copies; "Kosongkan rekod" removes its files and says so.
+- "Skip to content" stays on the page. Finishing something in the edit form celebrates too.
+- The 7-day tile opens the tasks it counts; quick search shows "(Elektif)"; the file-limit message and bell count are correct.
+
+**Polish**
+- Closing a form with unsaved changes by accident now asks first.
+- "Tugasan" is used consistently, class names are in English in the English view, and the browser bar matches the background.
+
 ## 4.10 - Celebrations, ending a semester, new look
 - Ticking off a task, handing it in or finishing an exam plays a confetti burst, a tick that draws itself and a gentle glow.
 - When every task and exam is finished, the app showers confetti, shows a banner on the dashboard and offers to end the semester; after archiving it offers to start the new semester.

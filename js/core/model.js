@@ -201,7 +201,6 @@ export function validateImported(v) {
 }
 
 /* ---------- Task rules ---------- */
-/** A written test has nothing to hand in, so completing it is enough. */
 /** Everything planned for the semester is finished: a task is done when handed in (or passed, for a test) and every exam is over. */
 export const semesterComplete = data => {
   if (!data.tasks.length && !data.exams.length) return false;
@@ -209,6 +208,7 @@ export const semesterComplete = data => {
     && data.exams.every(exam => exam.status === 'completed');
 };
 
+/** A written test has nothing to hand in, so completing it is enough. */
 export const needsSubmission = t => t.type !== 'Ujian';
 export const actionable = t => (needsSubmission(t) ? !t.submitted : !t.completed);
 export const sortDue = (a, b) =>
@@ -274,7 +274,9 @@ export function archiveSemester(data, name, { keepCourses = false, id = newId('s
 export function restoreSemester(data, id) {
   const semester = data.semesters.find(s => s.id === id);
   if (!semester || data.tasks.length || data.exams.length || currentDocuments(data).length) return false;
-  data.courses = clone(semester.courses);
+  // Courses added since archiving are kept alongside the restored ones.
+  const restored = new Set(semester.courses.map(c => c.id));
+  data.courses = [...clone(semester.courses), ...data.courses.filter(c => !restored.has(c.id))];
   data.tasks = clone(semester.tasks);
   data.exams = clone(semester.exams);
   data.documents.forEach(d => { if (d.semesterId === id) d.semesterId = ''; });

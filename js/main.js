@@ -12,7 +12,7 @@ import { legacyRecords, downloadBlob } from './services/files.js';
 import { checkReminders } from './services/notify.js';
 import { PAGES, TAB_PAGES, currentPage, navigate } from './ui/router.js';
 import { icon } from './ui/icons.js';
-import { openModal, closeModal, modalOpen, trapFocus } from './ui/modal.js';
+import { openModal, closeModal, dismissModal, keepEditing, modalOpen, trapFocus } from './ui/modal.js';
 import { toast } from './ui/toast.js';
 import { countUp } from './ui/celebrate.js';
 import { openTaskForm, openExamForm, openCourseForm, openProfileForm, openResultForm, removeCourse, removeItem, rowActions, resultInputs, resultChanges } from './ui/forms.js';
@@ -43,7 +43,7 @@ function applyPreferences() {
   setLanguage(store.prefs.language);
   document.documentElement.lang = language();
   document.documentElement.dataset.theme = darkTheme() ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = darkTheme() ? '#0a0f1f' : '#f4f5fb';
+  document.querySelector('meta[name="theme-color"]').content = darkTheme() ? '#0a0f1f' : '#f3f4fb';
   document.querySelector('.skip-link').textContent = t('common.skip');
 }
 
@@ -238,6 +238,8 @@ const actions = {
   ...documents.actions, ...semesters.actions, ...settings.actions,
   nav: button => { closeModal(); navigate(button.dataset.page); },
   'close-modal': closeModal,
+  'dismiss-modal': dismissModal,
+  'keep-editing': keepEditing,
   search,
   alerts: openAlerts,
   more: openMore,
@@ -286,6 +288,11 @@ function wireEvents() {
     if (!element || element.disabled) return;
     actions[element.dataset.action]?.(element, render);
   });
+  // A plain "#main" link would be read as a page address and open the dashboard.
+  document.querySelector('.skip-link').addEventListener('click', event => {
+    event.preventDefault();
+    document.getElementById('main')?.focus();
+  });
   document.addEventListener('input', event => {
     const name = event.target.dataset?.input;
     if (name) inputs[name]?.(event.target, render);
@@ -295,8 +302,8 @@ function wireEvents() {
     if (name) changes[name]?.(event.target, render);
   });
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); search(); }
-    else if (event.key === 'Escape' && modalOpen()) closeModal();
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (dismissModal()) search(); }
+    else if (event.key === 'Escape' && modalOpen()) dismissModal();
     else trapFocus(event);
   });
   document.getElementById('import-file').addEventListener('change', async event => {

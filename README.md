@@ -1,6 +1,8 @@
-# PB Workspace — IPG Kampus Kota Bharu
+# PB Workspace — ruang kerja pelajar IPG
 
 Aplikasi web untuk mengurus **Pentaksiran Berterusan**, peperiksaan, keputusan, kursus, kalendar dan dokumen kursus. Antaramuka Bahasa Melayu dan Inggeris, mod cerah/gelap, dan boleh digunakan tanpa internet.
+
+Setiap pengguna memilih kampus IPG (27 kampus) dan tahun ambilan sendiri dalam Tetapan.
 
 Laman: <https://aepb-workspace.vercel.app>
 

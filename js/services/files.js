@@ -37,6 +37,11 @@ async function run(storeName, mode, action) {
 export const putBlob = (id, blob) => run('files', 'readwrite', s => s.put({ id, blob }));
 export const getBlob = async id => (await run('files', 'readonly', s => s.get(id)))?.blob || null;
 export const deleteBlob = id => run('files', 'readwrite', s => s.delete(id));
+/** Removes a file's contents and the entry versions before 4.0 kept about it. */
+export async function purgeFile(id) {
+  await deleteBlob(id);
+  await run('metadata', 'readwrite', s => s.delete(id));
+}
 export const localIds = async () => new Set(await run('files', 'readonly', s => s.getAllKeys()));
 /** Records written by versions before 4.0; read once for migration. */
 export const legacyRecords = () => run('metadata', 'readonly', s => s.getAll());

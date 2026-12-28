@@ -104,6 +104,12 @@ export function forget() {
 }
 export const disconnect = forget;
 
+/** For removing an account from a shared device: also drop who was connected. */
+export function wipeDrive() {
+  Object.assign(config, { accountId: '', accountEmail: '', folderId: '', seen: [] });
+  forget();
+}
+
 async function afterConnect() {
   const about = await json(`${API}/about?fields=user(emailAddress,permissionId,displayName)`);
   const accountId = String(about?.user?.permissionId || about?.user?.emailAddress || '');

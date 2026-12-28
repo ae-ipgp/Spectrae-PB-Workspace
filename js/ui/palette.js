@@ -15,7 +15,7 @@ export function openPalette({ commands, openTask, openExam, openCourseTasks, ope
     ...PAGES.map(([page, name]) => ({ icon: name, label: t(`nav.${page}`), hint: t('search.page'), run: () => navigate(page) })),
     ...data.tasks.map(x => ({ icon: 'tasks', label: x.title, hint: `${x.course}${x.due ? ` · ${date(x.due)}` : ''}`, extra: `${x.notes} ${courseName(courseOf(x.course))}`, run: () => openTask(x.id) })),
     ...data.exams.map(x => ({ icon: 'cap', label: `${t('exam.final')} · ${courseName(courseOf(x.course))}`, hint: `${x.course}${x.date ? ` · ${date(x.date)}` : ''}`, extra: x.notes, run: () => openExam(x.id) })),
-    ...data.courses.map(x => ({ icon: 'book', label: x.name, hint: x.id, extra: x.lecturer, run: () => openCourseTasks(x.id) })),
+    ...data.courses.map(x => ({ icon: 'book', label: courseName(x), hint: x.id, extra: `${x.name} ${x.lecturer}`, run: () => openCourseTasks(x.id) })),
     ...currentDocuments(data).map(x => ({ icon: 'folder', label: x.name, hint: x.course, extra: x.notes, run: () => openDocument(x.id) }))
   ];
   let shown = [];

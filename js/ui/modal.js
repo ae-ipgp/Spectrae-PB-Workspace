@@ -7,6 +7,23 @@ let returnFocus = null;
 let closing = null;
 
 export const modalOpen = () => root().childElementCount > 0;
+let dirty = false;
+
+/** Closing by accident (outside tap, ×, Esc, Ctrl+K): asks first when the form has changes. True if closed. */
+export function dismissModal() {
+  if (!modalOpen()) return true;
+  const panel = root().querySelector('.modal-panel');
+  if (!dirty) { closeModal(); return true; }
+  if (!panel.querySelector('.discard-bar')) {
+    panel.insertAdjacentHTML('beforeend', html`<div class="discard-bar" role="alertdialog" aria-label="${t('confirm.discard')}">
+      <strong>${t('confirm.discard')}</strong>
+      <button type="button" class="btn sm" data-action="keep-editing">${t('confirm.keepEditing')}</button>
+      <button type="button" class="btn sm danger" data-action="close-modal">${t('confirm.discardYes')}</button></div>`.toString());
+    panel.querySelector('[data-action="keep-editing"]').focus();
+  }
+  return false;
+}
+export const keepEditing = () => root().querySelector('.discard-bar')?.remove();
 
 export function closeModal() {
   if (!modalOpen()) return;
@@ -22,23 +39,31 @@ export function closeModal() {
  * onSubmit(form) may return a string (shown as an error), false (stay open) or nothing (close).
  * `custom` replaces the standard header/body layout.
  */
-export function openModal({ title, body, actions, wide = false, onSubmit, onClose, custom }) {
+export function openModal({ title, body, actions, wide = false, guard = true, onSubmit, onClose, custom }) {
   const opener = modalOpen() ? returnFocus : document.activeElement;
   closeModal();
+  dirty = false;
   returnFocus = opener;
   closing = onClose || null;
   const inner = custom || html`
     <header class="modal-head"><h2 id="modal-title">${title}</h2>
-      <button type="button" class="icon-btn" data-action="close-modal" aria-label="${t('common.close')}">${icon('x')}</button></header>
+      <button type="button" class="icon-btn" data-action="dismiss-modal" aria-label="${t('common.close')}">${icon('x')}</button></header>
     <div class="modal-body">${body}<p class="form-error" role="alert"></p></div>
     ${actions ? html`<footer class="modal-actions">${actions}</footer>` : ''}`;
-  root().innerHTML = html`<div class="modal-backdrop" data-action="close-modal"></div>
+  root().innerHTML = html`<div class="modal-backdrop" data-action="dismiss-modal"></div>
     <div class="modal-panel ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
       ${onSubmit ? html`<form novalidate>${inner}</form>` : inner}
     </div>`.toString();
   document.body.classList.add('modal-open');
 
   const form = root().querySelector('form');
+  if (form && guard) {
+    const touched = () => { dirty = true; };
+    form.addEventListener('input', touched);
+    form.addEventListener('change', touched);
+    // Adding or removing a row is a change too.
+    form.addEventListener('click', event => { if (event.target.closest('[data-action$="-row"], [data-action="use-courses"]')) touched(); });
+  }
   form?.addEventListener('submit', async event => {
     event.preventDefault();
     const submit = form.querySelector('[type="submit"]');
@@ -78,6 +103,7 @@ export function confirmDialog({ title, message, confirm, danger = true, typeWord
     let answer = false;
     openModal({
       title,
+      guard: false,
       body: html`<p>${message}</p>${typeWord ? html`<div class="field"><label for="confirm-word">${t('confirm.type', { word: typeWord })}</label>
         <input id="confirm-word" name="word" autocomplete="off"></div>` : ''}`,
       actions: html`<button type="button" class="btn" data-action="close-modal">${t('common.cancel')}</button>

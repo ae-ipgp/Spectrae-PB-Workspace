@@ -1,5 +1,6 @@
 // How a semester is written on screen: "PPISMP · Year 1 Semester II" and "January – May 2026".
-import { termOf, currentSlot } from '../core/results.js';
+import { termOf, currentSlot, slotFromName, isEarlier } from '../core/results.js';
+import { store } from '../store.js';
 import { today } from '../core/dates.js';
 import { t } from '../i18n/index.js';
 
@@ -32,4 +33,23 @@ export function currentSemesterName() {
 export function currentTermLabel() {
   const slot = currentSlot(today());
   return slot ? termLabel(slot.program, slot.number) : '';
+}
+
+/** The stored name, unless it is an official semester the calendar has already left behind. */
+function chosen() {
+  const name = store.data.profile.semesterName;
+  const slot = slotFromName(name);
+  return !name || isEarlier(slot, currentSlot(today())) ? { name: '', slot: null } : { name, slot };
+}
+
+/** The semester name shown across the app. */
+export function activeSemesterName() {
+  const { name, slot } = chosen();
+  if (slot) return semesterName(slot.program, slot.number);
+  return name || currentSemesterName();
+}
+
+export function activeTermLabel() {
+  const { slot } = chosen();
+  return slot ? termLabel(slot.program, slot.number) : currentTermLabel();
 }

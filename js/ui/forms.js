@@ -1,13 +1,14 @@
 // Add / edit dialogs. Saving calls `save()`, which redraws the page and queues cloud sync.
-import { courseName } from './components.js';
+import { courseName, markFresh } from './components.js';
+import { celebrateDone } from './finish.js';
 import { html } from '../core/html.js';
 import { today } from '../core/dates.js';
 import {
   newId, safeUrl, numberOrNull, normalizeTask, normalizeExam, normalizeCourse, normalizeDocument,
-  setTaskFlags, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
+  setTaskFlags, semesterComplete, actionable, MAX_TOPIC, renameCourse, deleteCourse, currentDocuments, archiveSemester, normalizeResult,
   TASK_TYPES, DOC_CATEGORIES, COURSE_COLORS, RESULT_CATEGORY
 } from '../core/model.js';
-import { GRADES, PROGRAMME_NAMES, nextSlot, currentSlot, followingSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
+import { GRADES, PROGRAMME_NAMES, nextSlot, slotFromName, slotOfRecords, suggestedSlot, calculatedGpa, subjectTotals, cumulativeTotals, creditFromCode, ratio } from '../core/results.js';
 import { PROGRAMMES, CAMPUSES } from '../config.js';
 import { t } from '../i18n/index.js';
 import { store, save } from '../store.js';
@@ -135,11 +136,16 @@ export function openTaskForm(id, preset = {}) {
       };
       // Look the record up again: a cloud refresh may have replaced it while the form was open.
       let target = store.data.tasks.find(x => x.id === id);
+      const was = semesterComplete(store.data);
+      const wasDone = Boolean(target) && !actionable(target);
       if (!target) store.data.tasks.push(target = normalizeTask({ id: newId('t'), ...fields, status: 'pending' }));
       Object.assign(target, fields);
       setTaskFlags(target, { completed: form.elements.completed.checked, submitted: form.elements.submitted.checked });
+      const finished = !wasDone && !actionable(target);
+      if (finished) { markFresh(target.id); celebrateDone(form.querySelector('[type="submit"]')); }
       save();
       toast(t(existing ? 'toast.taskSaved' : 'toast.taskAdded'));
+      celebrateDone.after(was);
     }
   });
 }
@@ -179,10 +185,14 @@ export function openExamForm(id, preset = {}) {
         topics: [...form.querySelectorAll('[name="topic"]:checked')].map(box => Number(box.value))
       };
       let target = store.data.exams.find(x => x.id === id);
+      const was = semesterComplete(store.data);
+      const finished = fields.status === 'completed' && target?.status !== 'completed';
       if (!target) store.data.exams.push(target = normalizeExam({ id: newId('e'), ...fields }));
       Object.assign(target, fields);
+      if (finished) { markFresh(target.id); celebrateDone(form.querySelector('[type="submit"]')); }
       save();
       toast(t(existing ? 'toast.examSaved' : 'toast.examAdded'));
+      celebrateDone.after(was);
     }
   });
 }
@@ -402,7 +412,7 @@ export function openResultForm(id, { focusFiles = false } = {}) {
       if (outside(points, 240) || outside(totalPoints, 2000) || outside(credits, 60) || outside(totalCredits, 500)) return t('error.number');
       if (gpa === null && !(points !== null && credits) && calculatedGpa(subjects) === null) return t('error.resultEmpty');
       const slips = [...form.elements.slips.files];
-      if (slips.length > 10) return t('error.tooMany');
+      if (slips.length > 10) return t('error.tooMany', { n: 10 });
       if (slips.some(f => f.size > MAX_FILE_BYTES)) return t('error.fileSize');
       if (slips.some(f => !/^image\/|^application\/pdf$/.test(f.type))) return t('error.slipType');
       const program = value('program');
@@ -477,7 +487,7 @@ export function openUploadForm(course, category = 'pb') {
     onSubmit: async form => {
       const files = [...form.elements.files.files];
       if (!files.length) return t('error.noFile');
-      if (files.length > 15) return t('error.tooMany');
+      if (files.length > 15) return t('error.tooMany', { n: 15 });
       if (files.some(f => f.size > MAX_FILE_BYTES)) return t('error.fileSize');
       const now = new Date().toISOString();
       const added = [];
@@ -497,28 +507,32 @@ export function openUploadForm(course, category = 'pb') {
 }
 
 export function openArchiveForm() {
+  // Name it after the semester the records belong to, even when archiving late.
+  const ended = slotOfRecords(store.data);
+  const usual = store.data.profile.semesterName || (ended ? semesterName(ended.program, ended.number) : currentSemesterName());
   openModal({
     title: t('semester.archive'),
     body: html`<p>${t('semester.archiveHelp')}</p>
-      ${input('name', t('semester.name'), store.data.profile.semesterName || currentSemesterName(), { max: 60 })}
+      ${input('name', t('semester.name'), usual, { max: 60 })}
       <label class="check-line"><input type="checkbox" name="keepCourses">${t('semester.keepCourses')}</label>`,
     actions: footer(false, '', '', t('semester.archiveNow')),
     onSubmit: form => {
       const name = form.elements.name.value.trim();
       if (!name) return t('error.semesterName');
+      const finished = slotFromName(name) || slotOfRecords(store.data);
       archiveSemester(store.data, name, { keepCourses: form.elements.keepCourses.checked });
       save();
       toast(t('toast.archived'));
       // The old semester is closed: offer to open the next one straight away.
-      openNewSemesterForm();
+      openNewSemesterForm(finished);
       return false;
     }
   });
 }
 
 /** After ending a semester: name the next one, or leave it to the calendar. */
-export function openNewSemesterForm() {
-  const next = followingSlot(currentSlot(today()));
+export function openNewSemesterForm(finished) {
+  const next = suggestedSlot(finished, today());
   openModal({
     title: t('semester.newTitle'),
     body: html`<p>${t('semester.newHelp')}</p>

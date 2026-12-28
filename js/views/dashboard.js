@@ -6,7 +6,7 @@ import { t } from '../i18n/index.js';
 import { store } from '../store.js';
 import { sync, project } from '../services/sync.js';
 import { pageHead, empty, courseOf, courseTag, dateBlock, relativeDay, date, time, courseName } from '../ui/components.js';
-import { currentSemesterName } from '../ui/terms.js';
+import { activeSemesterName } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 
 /** "All done" only makes sense when there were tasks to do. */
@@ -66,7 +66,7 @@ export function render() {
   const n = counts(data.tasks);
   const items = agenda(data, today());
   const overdue = data.tasks.filter(x => actionable(x) && x.due && daysUntil(x.due) < 0).length;
-  const week = items.filter(row => row.days >= 0 && row.days <= 7).length;
+  const week = items.filter(row => row.kind === 'task' && row.days >= 0 && row.days <= 7).length;
   const horizon = addDays(today(), 14);
   const soon = items.filter(row => row.date <= horizon);
   const attention = (soon.length ? soon : items).slice(0, 7);
@@ -83,10 +83,10 @@ export function render() {
     ${banners()}
     ${semesterComplete(data) ? html`<section class="finish-card">
       <span class="finish-art">${icon('award')}</span>
-      <div><h2>${t('semester.allDoneTitle')}</h2><p>${t('semester.allDoneText', { name: data.profile.semesterName || currentSemesterName() })}</p></div>
+      <div><h2>${t('semester.allDoneTitle')}</h2><p>${t('semester.allDoneText', { name: activeSemesterName() })}</p></div>
       <button type="button" class="btn primary" data-action="archive-semester">${icon('archive')}${t('semester.finish')}</button></section>` : ''}
     <section class="hero">
-      <div><p>${data.profile.semesterName || currentSemesterName()}</p>
+      <div><p>${activeSemesterName()}</p>
         <h2>${n.remaining ? t('dash.remaining', { n: n.remaining }) : nothingLeft()}</h2>
         <p>${next ? t('dash.upNext', { title: next.title, date: date(next.due) }) : overdue ? t('dash.catchUp', { n: overdue }) : t('dash.noDeadlines')}</p>
         <div class="hero-actions"><button type="button" class="btn" data-action="open-tasks" data-filter="open">${t('dash.manage')}</button>
@@ -96,7 +96,7 @@ export function render() {
     <div class="stats">
       ${stat(t('dash.open'), n.remaining, 'open', 'tasks', 'var(--primary)')}
       ${stat(t('dash.overdue'), overdue, 'overdue', 'alert', 'var(--s-pending)')}
-      ${stat(t('dash.week'), week, 'open', 'clock', 'var(--s-exam)')}
+      ${stat(t('dash.week'), week, 'week', 'clock', 'var(--s-exam)')}
       ${stat(t('task.submitted'), n.submitted, 'submitted', 'upload', 'var(--s-submitted)')}
     </div>
     <div class="dash-grid">

@@ -1,10 +1,11 @@
 import { html } from '../core/html.js';
-import { clone } from '../core/model.js';
+import { currentDocuments } from '../core/model.js';
+import { deleteBlob } from '../services/files.js';
 import { t, language } from '../i18n/index.js';
 import { store, save, savePrefs } from '../store.js';
 import { sync } from '../services/sync.js';
 import { intakeOf } from '../core/results.js';
-import { clientId, builtInClient } from '../services/drive.js';
+import { clientId, builtInClient, queueTrash } from '../services/drive.js';
 import { drivePanel } from './documents.js';
 import { exportBackup, readBackup, restoreBackup } from '../services/backup.js';
 import { supported, permission, requestPermission } from '../services/notify.js';
@@ -12,12 +13,12 @@ import { pageHead, campusName } from '../ui/components.js';
 import { syncLabel } from '../ui/account.js';
 import { confirmDialog } from '../ui/modal.js';
 import { toast } from '../ui/toast.js';
-import { currentSemesterName } from '../ui/terms.js';
+import { activeSemesterName } from '../ui/terms.js';
 import { icon } from '../ui/icons.js';
 
-const semesterNow = () => store.data.profile.semesterName || currentSemesterName();
+const semesterNow = () => activeSemesterName();
 
-export const APP_VERSION = '4.10';
+export const APP_VERSION = '4.11';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -96,9 +97,12 @@ export const actions = {
     if (!ok) return;
     try { await exportBackup(); } catch (error) { return toast(`${t('error.export')} ${error.message}`); }
     // Semester history, exam results and your profile are kept.
+    const removed = currentDocuments(store.data);
+    if (clientId()) queueTrash(removed);
+    await Promise.all(removed.map(d => deleteBlob(d.id).catch(() => {})));
     Object.assign(store.data, {
       courses: [], tasks: [], exams: [],
-      documents: clone(store.data.documents.filter(d => d.semesterId || d.resultId))
+      documents: store.data.documents.filter(d => d.semesterId || d.resultId)
     });
     save();
     toast(t('toast.reset'));
@@ -112,7 +116,7 @@ export const actions = {
 };
 
 export const changes = {
-  'lead-days': element => { savePrefs({ leadDays: Number(element.value) }); }
+  'lead-days': (element, rerender) => { savePrefs({ leadDays: Number(element.value) }); rerender(); }
 };
 
 export async function importFile(file, afterImport) {

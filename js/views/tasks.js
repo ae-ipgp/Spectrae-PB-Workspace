@@ -16,6 +16,7 @@ const STATUS = {
   all: () => true,
   open: actionable,
   overdue: isOverdue,
+  week: x => actionable(x) && x.due && daysUntil(x.due) >= 0 && daysUntil(x.due) <= 7,
   completed: x => x.completed,
   submitted: x => x.submitted
 };

@@ -36,7 +36,7 @@ test('every translation key used in the code exists', () => {
     ...TASK_TYPES.map(v => `type.${v}`), ...DOC_CATEGORIES.map(v => `docs.${v}`), ...COURSE_COLORS.map((_, i) => `color.${i}`),
     ...Object.values(PROGRAMMES).flatMap(p => p.classes.map(b => `standing.${b.key}`)),
     ...GRADE_SCALE.map(g => `remark.${g.remark}`), 'term.1', 'term.2', 'term.3',
-    ...['all', 'open', 'overdue', 'completed', 'submitted'].map(v => `filter.${v}`),
+    ...['all', 'open', 'overdue', 'week', 'completed', 'submitted'].map(v => `filter.${v}`),
     ...['overdue', 'week', 'later', 'undated', 'finished'].map(v => `group.${v}`),
     ...['todo', 'ready', 'finished'].map(v => `board.${v}`), 'view.list', 'view.board',
     ...['dashboard', 'tasks', 'calendar', 'exams', 'courses', 'results', 'documents', 'semesters', 'settings'].map(v => `nav.${v}`)
