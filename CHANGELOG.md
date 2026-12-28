@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.4 - Easier to read
+**Fixed**
+- Course code tags are darker in light mode, so they are easier to read.
+- The target calculator no longer shows an answer for an empty credits box.
+- Closing the browser's notification question no longer says notifications are blocked.
+
 ## 5.3 - Documents and semester history
 **Fixed**
 - The Documents page no longer looks empty after the course you were filtering by is renamed, deleted or archived.

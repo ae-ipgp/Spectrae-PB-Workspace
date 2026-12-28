@@ -156,7 +156,7 @@ function calculator() {
 const remember = patch => savePrefs({ goal: { ...store.prefs.goal, ...patch } });
 function retype(key, value) {
   remember({ [key]: value });
-  document.getElementById('goal-answer').innerHTML = answer(goal()).toString();
+  document.getElementById('goal-answer').innerHTML = answer({ ...goal(), [key]: value }).toString();
 }
 export const inputs = {
   'goal-target': element => retype('target', element.value),

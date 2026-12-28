@@ -18,7 +18,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => activeSemesterName();
 
-export const APP_VERSION = '5.3';
+export const APP_VERSION = '5.4';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -79,7 +79,7 @@ export const actions = {
     else {
       const result = await requestPermission();
       savePrefs({ reminders: result === 'granted' });
-      toast(t(result === 'granted' ? 'remind.on' : 'remind.blocked'));
+      if (result !== 'default') toast(t(result === 'granted' ? 'remind.on' : 'remind.blocked'));
     }
     rerender();
   },
