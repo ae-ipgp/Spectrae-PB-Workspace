@@ -208,6 +208,22 @@ h2 { font-weight: 700; }
   body:has(.focus-widget) .fab { display: none; }
   .modal-panel, .modal-panel.wide { border-radius: 28px 28px 0 0; }
 }
+/* Short screens (a phone held sideways, a small laptop): tighten the side dock so it needs less scrolling,
+   and never sideways. */
+.side { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+@media (min-width: 681px) and (max-height: 760px) {
+  .side { gap: 8px; padding-top: 12px; padding-bottom: 10px; }
+  .side > * { flex: none; }
+  .side-nav { gap: 1px; }
+  .side .nav-item { min-height: 34px; }
+  .side-foot { gap: 6px; padding-top: 8px; }
+}
+/* Long names with no spaces wrap inside pop-ups, and the summary cards fit the narrowest phones. */
+.modal-body { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  .stat { gap: 6px; padding: 12px 10px; }
+  .stat i { width: 34px; height: 34px; }
+}
 @media print { .page-head::after, .side { display: none; } }
 
 /* Drive panel matches the other settings cards. */
@@ -220,9 +236,18 @@ h2 { font-weight: 700; }
 /* The dock's icon-only rule must not hide the name in the phone header. */
 @media (max-width: 680px) {
   .top .brand div { display: block; }
-  .tabbar { margin: 0 6px 8px; padding: 6px 3px; }
+  /* The dock sits low: it may reach into the home-indicator area, stopping just above the indicator.
+     Everything that floats above the dock is measured from the same gap. */
+  :root { --dock-gap: max(6px, calc(env(safe-area-inset-bottom) - 20px)); }
+  .tabbar { margin: 0 6px; padding: 6px 3px; bottom: var(--dock-gap); }
+  .fab { bottom: calc(var(--tabbar-h) + 10px + var(--dock-gap)); }
+  .focus-widget { bottom: calc(var(--tabbar-h) + 2px + var(--dock-gap)); }
+  #toast-root { bottom: calc(var(--tabbar-h) + 66px + var(--dock-gap)); }
+  .content { padding-bottom: calc(var(--tabbar-h) + 96px + var(--dock-gap)); }
   .tabbar button { padding: 0; font-size: 10.5px; letter-spacing: -.02em; }
 }
+/* Narrowest phones: each tab is as wide as its word, so "Peperiksaan" is not cut off. */
+@media (max-width: 360px) { .tabbar button { flex-basis: auto; font-size: 10px; } }
 @media (min-width: 681px) { .page-head > div:not(.head-actions) { flex-basis: 300px; } }
 
 .task-meta > span { display: inline-flex; align-items: center; gap: 4px; }

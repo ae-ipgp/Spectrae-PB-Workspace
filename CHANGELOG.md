@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.1 - Phone fit
+- The bottom dock on phones sits lower, and the add button, focus timer and messages moved down with it.
+- "Peperiksaan" is no longer cut off in the dock on the narrowest phones.
+- The side menu is tighter on short screens and no longer scrolls sideways.
+- Long file names wrap inside pop-ups, and the summary cards fit 320px screens in English.
+
 ## 6.0 - Finishing release
 A last full pass over the app: every page's controls pressed, offline mode checked, both languages checked.
 
