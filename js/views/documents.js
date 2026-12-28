@@ -8,7 +8,7 @@ import {
   drive, clientId, isConnected, staysConnected, accountEmail, folderUrl, connect, disconnect, syncDocuments,
   fetchBlob, queueTrash, setClientId, builtInClient
 } from '../services/drive.js';
-import { pageHead, empty, courseTag, courseName } from '../ui/components.js';
+import { pageHead, empty, courseTag, courseName, courseOf } from '../ui/components.js';
 import { openUploadForm } from '../ui/forms.js';
 import { confirmDialog } from '../ui/modal.js';
 import { navigate } from '../ui/router.js';
@@ -67,10 +67,14 @@ export function fileRow(doc) {
 function list() {
   const query = filters.search.trim().toLowerCase();
   const documents = currentDocuments(store.data).filter(d => !query || `${d.name} ${d.notes} ${d.course} ${courseName(store.data.courses.find(c => c.id === d.course))}`.toLowerCase().includes(query));
-  const courses = store.data.courses
+  // Files whose course is gone (removed on another device) stay reachable.
+  const known = new Set(store.data.courses.map(c => c.id));
+  const lost = [...new Set(currentDocuments(store.data).map(d => d.course))].filter(id => !known.has(id));
+  const all = [...store.data.courses, ...lost.map(courseOf)];
+  const courses = all
     .filter(c => filters.course === 'all' || c.id === filters.course)
     .filter(c => !query || documents.some(d => d.course === c.id));
-  if (!store.data.courses.length) return empty(t('course.none'), t('course.noneHelp'), html`<button type="button" class="btn sm" data-action="add-course">${t('course.add')}</button>`, 'folder');
+  if (!all.length) return empty(t('course.none'), t('course.noneHelp'), html`<button type="button" class="btn sm" data-action="add-course">${t('course.add')}</button>`, 'folder');
   if (!courses.length) return empty(t('docs.noneFound'), '', null, 'search');
   return html`<div class="doc-grid">${courses.map(course => {
     const mine = documents.filter(d => d.course === course.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -79,7 +83,7 @@ function list() {
       ${DOC_CATEGORIES.map(category => {
         const files = mine.filter(d => d.category === category);
         return html`<div class="doc-section"><div class="spread"><strong>${t(`docs.${category}`)} · ${files.length}</strong>
-          <button type="button" class="btn sm ghost" data-action="add-document" data-course="${course.id}" data-category="${category}">${icon('plus')}${t('common.add')}</button></div>
+          ${known.has(course.id) ? html`<button type="button" class="btn sm ghost" data-action="add-document" data-course="${course.id}" data-category="${category}">${icon('plus')}${t('common.add')}</button>` : ''}</div>
           ${files.length ? files.map(fileRow) : html`<p class="muted">${t('docs.empty')}</p>`}</div>`;
       })}</section>`;
   })}</div>`;

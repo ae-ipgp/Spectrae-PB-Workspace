@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.5 - Icon badge
+**Added**
+- The installed app's icon shows how many reminders are waiting, on devices that support it.
+
+**Fixed**
+- Checking Drive is no longer skipped when an upload is already running.
+- Files whose course was removed on another device still show on the Documents page.
+
 ## 5.4 - Easier to read
 **Fixed**
 - Course code tags are darker in light mode, so they are easier to read.

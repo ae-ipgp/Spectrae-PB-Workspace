@@ -100,6 +100,8 @@ function render() {
   document.documentElement.dataset.page = page;
   root.classList.toggle('no-anim', page === lastPage);
   root.innerHTML = frame(page, VIEWS[page]).toString();
+  // The installed app's icon shows the same number as the bell (where the device supports it).
+  navigator.setAppBadge?.(alertRows().length).catch(() => {});
   if (focus && page === lastPage) {
     const selector = focus.id ? `#${CSS.escape(focus.id)}`
       : focus.data.map(([key, value]) => `[data-${key}="${CSS.escape(value)}"]`).join('');

@@ -24,6 +24,7 @@ const config = { clientId: '', accountId: '', accountEmail: '', folderId: '', li
 let token = '';
 let expires = 0;
 let running = null;
+let pulling = false;
 let serverReady = false;
 let renewing = null;
 let lastCheck = null;
@@ -343,7 +344,9 @@ async function removeDeleted() {
  */
 export function syncDocuments({ pull = false, add = false } = {}) {
   if (!isConnected() || !navigator.onLine) return Promise.resolve(0);
-  if (running) return running;
+  // A run that only sends cannot stand in for one that must also look in Drive: go again after it.
+  if (running) return pull && !pulling ? running.catch(() => {}).then(() => syncDocuments({ pull, add })) : running;
+  pulling = pull;
   drive.busy = true;
   drive.error = '';
   notify();
