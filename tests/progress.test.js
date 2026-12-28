@@ -37,4 +37,7 @@ test('the semester summary and badges', () => {
   assert.deepEqual([s.done, s.tasks, s.percent, s.onTime, s.dated, s.examsDone, s.topics, s.top.count], [1, 2, 50, 1, 1, 1, 1, 1]);
   const earned = badges({ done: 12, best: 3 }).filter(b => b.earned).map(b => b.key);
   assert.deepEqual(earned, ['first', 'ten', 'streak3']);
+  assert.deepEqual(badges({ submitted: 10, topics: 19 }).filter(b => b.earned).map(b => b.key), ['sender']);
+  assert.equal(badges({ topics: 25 }).find(b => b.key === 'scholar').value, 20);
+  assert.equal(badges({}).length, 12);
 });

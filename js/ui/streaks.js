@@ -1,14 +1,14 @@
 // The dashboard card for study streaks and badges.
 import { html } from '../core/html.js';
 import { today, addDays } from '../core/dates.js';
-import { activeDays, streak, badges, onTime } from '../core/progress.js';
+import { activeDays, streak, badges, onTime, summary } from '../core/progress.js';
 import { t } from '../i18n/index.js';
 import { store } from '../store.js';
 import { date } from './components.js';
 import { focusLog } from './focus.js';
 import { icon } from './icons.js';
 
-const ICONS = { first: 'check', ten: 'tasks', fifty: 'award', punctual: 'clock', focus: 'timer', deep: 'timer', streak3: 'sun', streak7: 'sun', streak30: 'award', semester: 'archive' };
+const ICONS = { first: 'check', ten: 'tasks', fifty: 'award', punctual: 'clock', focus: 'timer', deep: 'timer', sender: 'upload', scholar: 'book', streak3: 'sun', streak7: 'sun', streak30: 'award', semester: 'archive' };
 
 export function streakCard() {
   const data = store.data;
@@ -20,7 +20,9 @@ export function streakCard() {
     done: tasks.filter(x => x.completed || x.submitted).length,
     onTime: tasks.filter(onTime).length,
     sessions: Object.values(log).reduce((a, b) => a + b, 0),
-    best, semesters: data.semesters.length
+    best, semesters: data.semesters.length,
+    submitted: tasks.filter(x => x.submitted).length,
+    topics: summary({ exams: [data, ...data.semesters].flatMap(x => x.exams) }).topics
   });
   const week = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6));
   return html`<section class="card streak-card">

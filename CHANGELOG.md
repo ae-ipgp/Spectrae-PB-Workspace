@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.2 - Two more badges
+- Delivered: submit 10 tasks.
+- Bookworm: revise 20 exam topics.
+
+Both count past semesters too.
+
 ## 6.1 - Phone fit
 - The bottom dock on phones sits lower, and the add button, focus timer and messages moved down with it.
 - "Peperiksaan" is no longer cut off in the dock on the narrowest phones.

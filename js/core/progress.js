@@ -48,6 +48,7 @@ export function streak(days, today) {
 const BADGES = [
   ['first', 'done', 1], ['ten', 'done', 10], ['fifty', 'done', 50], ['punctual', 'onTime', 5],
   ['focus', 'sessions', 1], ['deep', 'sessions', 25],
+  ['sender', 'submitted', 10], ['scholar', 'topics', 20],
   ['streak3', 'best', 3], ['streak7', 'best', 7], ['streak30', 'best', 30], ['semester', 'semesters', 1]
 ];
 
