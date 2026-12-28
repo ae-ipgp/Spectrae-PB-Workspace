@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.0 - Finishing release
+A last full pass over the app: every page's controls pressed, offline mode checked, both languages checked.
+
+**Fixed**
+- With the app open in two tabs or windows, each now picks up what the other saves instead of writing old records back over it.
+- A damaged archive date no longer blanks the Semesters page.
+- Archived semesters list every record, including those whose course was removed.
+- Editing a course no longer changes a colour that came from an older backup.
+
 ## 5.6 - Bad records no longer blank a page
 **Fixed**
 - A date that does not exist (such as 30 February) in imported or synced records no longer blanks the Overview, Tasks and Courses pages; it is treated as no date.

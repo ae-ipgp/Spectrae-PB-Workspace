@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { cleanUrl, isSupabaseUrl, isPublicSupabaseKey } from '../core/keys.js';
 import { clone, emptyData, normalizeData } from '../core/model.js';
 import { queueChanges, queueAll, mergeRemote, accountAction, stable } from '../core/sync-core.js';
-import { store, replaceData, readJSON, writeJSON } from '../store.js';
+import { store, replaceData, readJSON, writeJSON, DATA_KEY } from '../store.js';
 import { forget as forgetDrive, wipeDrive, readQueue, writeQueue } from './drive.js';
 import { purgeFile } from './files.js';
 
@@ -69,6 +69,20 @@ export function localChanged() {
   persistState();
   hooks.status();
   scheduleFlush();
+}
+
+/** Keeps the cloud bookkeeping in step with another tab. 'reload' means the account changed there. */
+export function followOtherTab(key) {
+  if (key === SETTINGS && (readJSON(SETTINGS, {}).lastUid || '') !== config.lastUid) return 'reload';
+  if (key === DATA_KEY) baseline = clone(store.data);
+  if (key === STATE) {
+    const saved = readJSON(STATE, null);
+    if (saved?.uid === config.lastUid) {
+      versions = saved.versions || {};
+      sync.pending = new Map(Object.entries(saved.pending || {}));
+    }
+  }
+  return '';
 }
 
 export function saveProject(url, key) {

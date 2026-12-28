@@ -5,8 +5,8 @@ import { actionable, normalizeDocument } from './core/model.js';
 import { alerts } from './core/reminders.js';
 import { buildCalendar, calendarEvents } from './core/ics.js';
 import { t, setLanguage, language } from './i18n/index.js';
-import { store, loadStore, onChange, save, savePrefs } from './store.js';
-import { initSync, localChanged, boot as bootSync, sync } from './services/sync.js';
+import { store, loadStore, onChange, save, savePrefs, adoptOtherTab } from './store.js';
+import { initSync, localChanged, boot as bootSync, sync, followOtherTab } from './services/sync.js';
 import { onDriveStatus, onDriveRemoved, isConnected, syncDocuments, queueUpdate, checkServer } from './services/drive.js';
 import { legacyRecords, downloadBlob } from './services/files.js';
 import { checkReminders } from './services/notify.js';
@@ -346,6 +346,14 @@ function wireEvents() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (file) await settings.importFile(file, () => navigate('dashboard'));
+  });
+  // The app open in two places at once: follow what the other one saves.
+  window.addEventListener('storage', event => {
+    if (!event.key) return;
+    const changed = adoptOtherTab(event.key);
+    if (followOtherTab(event.key) === 'reload') return location.reload();
+    if (changed) { applyPreferences(); render(); }
+    else updateStatus();
   });
   window.addEventListener('hashchange', () => { closeModal(); render(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyPreferences(); render(); });

@@ -87,7 +87,7 @@ export function normalizeTask(t) {
   const submitted = typeof t.submitted === 'boolean' ? t.submitted : t.status === 'submitted';
   const task = {
     ...t, completed, submitted,
-    title: String(t.title ?? ''), course: String(t.course ?? ''),
+    id: String(t.id), title: String(t.title ?? ''), course: String(t.course ?? ''),
     type: TASK_TYPES.includes(t.type) ? t.type : 'Lain-lain',
     status: submitted ? 'submitted' : completed ? 'completed' : 'pending',
     due: isDate(t.due) ? t.due : '',
@@ -123,7 +123,7 @@ export function normalizeExam(x) {
   const topics = normalizeTopics(x.topics);
   return {
     ...x,
-    course: String(x.course ?? ''),
+    id: String(x.id), course: String(x.course ?? ''),
     date: isDate(x.date) ? x.date : '',
     time: isTime(x.time) ? x.time : '',
     endTime: isTime(x.endTime) ? x.endTime : '',
@@ -198,7 +198,7 @@ export function normalizeData(value = {}) {
     documents: list('documents').map(normalizeDocument),
     results: list('results').map(normalizeResult),
     semesters: list('semesters').map(s => ({
-      id: String(s.id), name: text(s.name, 60), archivedAt: s.archivedAt || '',
+      id: String(s.id), name: text(s.name, 60), archivedAt: Number.isNaN(Date.parse(s.archivedAt)) ? '' : s.archivedAt,
       courses: (Array.isArray(s.courses) ? s.courses : []).filter(hasId).map(normalizeCourse),
       tasks: (Array.isArray(s.tasks) ? s.tasks : []).filter(hasId).map(normalizeTask),
       exams: (Array.isArray(s.exams) ? s.exams : []).filter(hasId).map(normalizeExam)

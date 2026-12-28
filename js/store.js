@@ -66,6 +66,18 @@ export function replaceData(next) {
   persist();
 }
 
+/** Takes over what another tab or window saved, so this one cannot write old records back over it. */
+export function adoptOtherTab(key) {
+  if (key === PREF_KEY) { Object.assign(store.prefs, readJSON(PREF_KEY, {})); return true; }
+  if (key !== DATA_KEY) return false;
+  const saved = readJSON(DATA_KEY, null);
+  if (!saved || !Array.isArray(saved.courses) || !Array.isArray(saved.tasks) || !Array.isArray(saved.exams)) return false;
+  // Not written back: the two tabs would keep answering each other.
+  store.data = normalizeData(saved);
+  setIntake(store.data.profile.intake);
+  return true;
+}
+
 export function savePrefs(patch) {
   Object.assign(store.prefs, patch);
   writeJSON(PREF_KEY, store.prefs);

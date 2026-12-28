@@ -15,3 +15,8 @@ test('records with missing fields never read as "undefined"', () => {
   assert.equal(data.exams[0].course, '');
   assert.equal(data.documents[0].course, '');
 });
+
+test('a damaged archive date is dropped', () => {
+  const data = normalizeData({ semesters: [{ id: 'a', archivedAt: 'soon' }, { id: 'b', archivedAt: '2026-05-30T00:00:00Z' }] });
+  assert.deepEqual(data.semesters.map(s => s.archivedAt), ['', '2026-05-30T00:00:00Z']);
+});

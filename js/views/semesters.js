@@ -6,7 +6,7 @@ import { store, save } from '../store.js';
 import { deleteBlob } from '../services/files.js';
 import { queueTrash, clientId } from '../services/drive.js';
 import { exportBackup } from '../services/backup.js';
-import { pageHead, empty, date, courseName } from '../ui/components.js';
+import { pageHead, empty, date, courseName, courseOf } from '../ui/components.js';
 import { openModal, closeModal, confirmDialog } from '../ui/modal.js';
 import { openArchiveForm, openProfileForm } from '../ui/forms.js';
 import { openWrapUp } from '../ui/wrapup.js';
@@ -61,7 +61,8 @@ function view(id) {
   openModal({
     title: nameOf(s),
     wide: true,
-    body: html`${s.courses.map(course => {
+    body: html`${[...s.courses, ...[...new Set([...s.tasks, ...s.exams].map(x => x.course))]
+      .filter(code => !s.courses.some(c => c.id === code)).map(code => ({ ...courseOf(code), id: code }))].map(course => {
       const items = [...s.tasks.filter(x => x.course === course.id), ...s.exams.filter(x => x.course === course.id).map(x => ({ ...x, isExam: true }))];
       if (!items.length) return '';
       return html`<section><h3>${course.id} · ${courseName(course)}</h3>

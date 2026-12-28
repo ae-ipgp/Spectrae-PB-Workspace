@@ -19,7 +19,7 @@ Laman: <https://spectrae.vercel.app>
 | Dokumen | Fail PB dan Maklumat Kursus, disegerakkan melalui Google Drive |
 | Semester | Arkibkan semester tamat, lihat semula, pulihkan |
 
-Juga: carian pantas (`Ctrl + K`), pemasa fokus 25/5, loceng peringatan, buat asal selepas padam, sandaran JSON.
+Juga: carian pantas (`Ctrl + K`), pemasa fokus 25/5, loceng peringatan (bilangannya juga pada ikon aplikasi yang dipasang, jika peranti menyokong), buat asal selepas padam, sandaran JSON.
 
 ## Sediakan sekali (pemilik laman)
 

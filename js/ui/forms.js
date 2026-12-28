@@ -226,7 +226,8 @@ export function openCourseForm(id) {
       ${input('lecturer', t('form.lecturer'), d.lecturer, { max: 160, placeholder: 'Dr. / Puan / Encik …' })}
       ${input('classroom', t('course.classroomLink'), d.classroom, { max: 500, placeholder: 'https://classroom.google.com/…' })}
       <label class="check-line"><input type="checkbox" name="elective" ${d.elective ? 'checked' : ''}>${t('course.elective')}</label>
-      ${select('color', t('form.color'), COURSE_COLORS.map(([c], i) => [c, t(`color.${i}`)]), d.color)}
+      ${select('color', t('form.color'), [...COURSE_COLORS.map(([c], i) => [c, t(`color.${i}`)]),
+        ...(COURSE_COLORS.some(([c]) => c === d.color) ? [] : [[d.color, t('color.custom')]])], d.color)}
       ${existing ? html`<p class="help">${t('course.renameHelp')}</p>` : ''}`,
     actions: footer(Boolean(existing), 'delete-course', d.id, t(existing ? 'common.save' : 'course.add')),
     onSubmit: form => {
