@@ -145,3 +145,26 @@ button.stat:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift);
   background: var(--warn-soft); color: var(--warn); border-radius: 0 0 22px 22px; animation: rise .25s var(--ease); }
 .discard-bar strong { margin-right: auto; }
 @media (max-width: 680px) { .discard-bar { border-radius: 0; } }
+
+/* ----- Target PNGK calculator ----- */
+.goal-card { display: grid; gap: 12px; margin-bottom: 16px; }
+.goal-card .card-head { margin-bottom: 0; }
+.goal-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; align-items: end; }
+.goal-answer { display: grid; justify-items: center; gap: 2px; padding: 16px; border-radius: var(--radius-sm); text-align: center; background: var(--ok-soft); color: var(--ok); }
+.goal-answer.warn { background: var(--warn-soft); color: var(--warn); }
+.goal-answer.bad { background: var(--bad-soft); color: var(--bad); }
+.goal-answer span { font-size: 12.5px; font-weight: 700; }
+.goal-answer b { font-size: 40px; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.goal-answer p { font-size: 13px; }
+
+/* ----- Exam revision tracker ----- */
+.revise { display: grid; gap: 8px; }
+.revise h4 { margin: 0; font-size: 12px; color: var(--muted); }
+.revise .bar > span, .countdown-revise .bar > span { background: var(--s-submitted); }
+.revise-topics { display: flex; flex-wrap: wrap; gap: 6px; }
+.revise-topics button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 11px; background: var(--surface); font-weight: 750; transition: transform .2s var(--spring), background .2s, border-color .2s; }
+.revise-topics button:active { transform: scale(.9); }
+.revise-topics button[aria-pressed="true"] { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.revise-topics svg { width: 13px; height: 13px; stroke-width: 3; }
+.countdown-revise { display: grid; gap: 6px; margin-top: 10px; }
+.countdown-revise .bar { background: rgba(255, 255, 255, .22); }

@@ -18,7 +18,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => activeSemesterName();
 
-export const APP_VERSION = '4.11';
+export const APP_VERSION = '4.12';
 let installPrompt = null;
 
 export function captureInstall(rerender) {

@@ -2,7 +2,9 @@ import { html } from '../core/html.js';
 import { daysUntil, formatTimeRange, duration } from '../core/dates.js';
 import { t, locale } from '../i18n/index.js';
 import { store, save } from '../store.js';
-import { formatTopics } from '../core/model.js';
+import { formatTopics, revision } from '../core/model.js';
+import { burst } from '../ui/celebrate.js';
+import { toast } from '../ui/toast.js';
 import { pageHead, empty, courseOf, courseTag, date, linkChips, relativeDay, courseName, isFresh, markFresh } from '../ui/components.js';
 import { semesterComplete } from '../core/model.js';
 import { celebrateDone } from '../ui/finish.js';
@@ -26,6 +28,18 @@ function lengthText(exam) {
   ].filter(Boolean).join(' ');
 }
 
+function tracker(exam) {
+  if (exam.status === 'completed') return '';
+  const r = revision(exam);
+  if (!r.total) return html`<p class="muted">${t('revise.noTopics')}</p>`;
+  return html`<div class="revise">
+    <div class="spread"><h4>${t('revise.title')}</h4><span class="muted">${t('revise.count', { done: r.done.length, total: r.total })} · ${r.percent}%</span></div>
+    <div class="bar"><span style="width:${r.percent}%"></span></div>
+    <div class="revise-topics">${r.topics.map(n => html`<button type="button" data-action="toggle-topic" data-id="${exam.id}" data-topic="${n}"
+      aria-pressed="${String(r.done.includes(n))}" aria-label="${t('exam.topicList', { list: n })}">${r.done.includes(n) ? icon('check') : ''}${n}</button>`)}</div>
+  </div>`;
+}
+
 function card(exam) {
   const course = courseOf(exam.course);
   const range = formatTimeRange(exam.time, exam.endTime, locale());
@@ -44,6 +58,7 @@ function card(exam) {
         ${exam.venue ? html`<span>${icon('pin')}${exam.venue}</span>` : ''}
         ${topics ? html`<span>${icon('book')}${t('exam.topicList', { list: topics })}</span>` : ''}
       </div>
+      ${tracker(exam)}
       ${hasNotes ? html`<div class="exam-notes"><h4>${t('exam.prep')}</h4>
         ${exam.links.length ? html`<div class="row">${linkChips(exam.links)}</div>` : ''}
         ${exam.notes ? html`<p>${exam.notes}</p>` : ''}</div>` : ''}
@@ -69,6 +84,18 @@ export function render() {
 }
 
 export const actions = {
+  'toggle-topic': button => {
+    const exam = store.data.exams.find(x => x.id === button.dataset.id);
+    if (!exam) return;
+    const topic = Number(button.dataset.topic);
+    const { done, total } = revision(exam);
+    const marking = !done.includes(topic);
+    exam.revised = marking ? [...done, topic].sort((a, b) => a - b) : done.filter(n => n !== topic);
+    const allDone = marking && exam.revised.length === total;
+    if (allDone) burst(button);
+    save();
+    if (allDone) toast(t('revise.all'));
+  },
   'toggle-exam': button => {
     const exam = store.data.exams.find(x => x.id === button.dataset.id);
     if (!exam) return;

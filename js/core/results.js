@@ -105,6 +105,48 @@ export function suggestedSlot(ended, day) {
   return isEarlier(next, now) ? now : next;
 }
 
+/** Where a programme stands: grade points and credits so far, and the semesters still to come. */
+export function soFar(results, program) {
+  const list = results.filter(r => r.program === program && r.number).sort((a, b) => a.number - b.number);
+  let points = 0;
+  let credits = 0;
+  let complete = true;
+  for (const result of list) {
+    if (result.totalPoints != null && result.totalCredits) {
+      // The slip's own cumulative figures cover everything before it.
+      points = result.totalPoints;
+      credits = result.totalCredits;
+      complete = true;
+      continue;
+    }
+    const hours = countedCredits(result);
+    const gpa = gpaOf(result);
+    if (!hours || gpa === null) { complete = false; continue; }
+    points += qualityOf(result, gpa, hours);
+    credits += hours;
+  }
+  const last = list.at(-1)?.number || 0;
+  const typical = list.map(countedCredits).filter(n => n > 0);
+  return {
+    points: Math.round(points * 100) / 100, credits, complete,
+    remaining: PROGRAMMES[program].semesters - last,
+    typicalCredits: typical.length ? Math.round(sum(typical, n => n) / typical.length) : null
+  };
+}
+
+/** The average needed over the credits still to come so that the cumulative average reaches `target`. */
+export function neededAverage({ points, credits }, futureCredits, target) {
+  if (!(futureCredits > 0) || !(target >= 0 && target <= 4)) return null;
+  const needed = (target * (credits + futureCredits) - points) / futureCredits;
+  return {
+    needed: Math.max(0, Math.ceil(needed * 100 - 1e-6) / 100),
+    reachable: needed <= 4 + 1e-9,
+    best: ratio(points + 4 * futureCredits, credits + futureCredits),
+    // The lowest passing grade that gives this average in every course.
+    grade: [...GRADE_SCALE].reverse().find(g => g.points >= Math.max(needed, PASS_POINTS) - 1e-9)?.grade || ''
+  };
+}
+
 /** A course's credit hours are the last digit of its code: PKUK6013 is 3, MPU6122 is 2. */
 export function creditFromCode(code) {
   const digit = /\d{3}([1-9])\s*$/.exec(String(code || ''));

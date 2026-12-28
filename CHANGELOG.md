@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.12 - Target calculator and revision tracker
+**Added**
+- Results: a target PNGK calculator shows the average needed in the semesters left, with the class targets one tap away.
+- Exams: tick off revised topics and watch the progress bar; the dashboard shows it for the next exam.
+
 ## 4.11 - Fixes and polish
 **Fixed**
 - Restoring a semester keeps courses added since it was archived.

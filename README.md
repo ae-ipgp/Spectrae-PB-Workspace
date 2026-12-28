@@ -13,9 +13,9 @@ Laman: <https://aepb-workspace.vercel.app>
 | Ringkasan | Kira detik peperiksaan, perkara yang perlu perhatian, beban 8 minggu, kemajuan kursus |
 | Tugasan | Senarai atau papan, senarai semak, pautan, tarikh dan masa akhir, status siap/hantar |
 | Kalendar | Tarikh akhir dan peperiksaan; eksport `.ics` ke kalendar telefon dengan peringatan |
-| Peperiksaan | Tarikh, masa, dewan, pautan nota (contohnya Gemini Notebook) dan catatan |
+| Peperiksaan | Tarikh, masa, dewan, pautan nota (contohnya Gemini Notebook), catatan dan jejak ulang kaji topik |
 | Kursus | Pensyarah, warna, kemajuan |
-| Keputusan | Keputusan PPISMP dan PISMP setiap semester, PNGS/PNGK, pangkat/kelas, trend, ringkasan tahunan, kedudukan, slip (gambar/PDF) |
+| Keputusan | Keputusan PPISMP dan PISMP setiap semester, PNGS/PNGK, pangkat/kelas, trend, ringkasan tahunan, kedudukan, slip (gambar/PDF), kalkulator sasaran PNGK |
 | Dokumen | Fail PB dan Maklumat Kursus, disegerakkan melalui Google Drive |
 | Semester | Arkibkan semester tamat, lihat semula, pulihkan |
 

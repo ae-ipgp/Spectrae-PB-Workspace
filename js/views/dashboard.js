@@ -1,6 +1,6 @@
 import { html } from '../core/html.js';
 import { today, daysUntil, addDays } from '../core/dates.js';
-import { counts, actionable, sortDue, semesterComplete } from '../core/model.js';
+import { counts, actionable, sortDue, semesterComplete, revision } from '../core/model.js';
 import { agenda, workload } from '../core/reminders.js';
 import { t } from '../i18n/index.js';
 import { store } from '../store.js';
@@ -31,10 +31,13 @@ function countdown(items) {
     return html`<div class="countdown"><span>${t('dash.noUpcoming')}</span>
       <div class="hero-actions"><button type="button" class="btn sm ghost" data-action="add-exam">${icon('plus')}${t('exam.add')}</button></div></div>`;
   }
+  const ready = next.kind === 'exam' ? revision(store.data.exams.find(x => x.id === next.id)) : null;
   return html`<div class="countdown"><span>${t(next.kind === 'exam' ? 'dash.nextExam' : 'dash.nextDue')}</span>
     <b>${next.days === 0 ? t('day.today') : t('dash.days', { n: next.days })}</b>
     <span><strong>${next.kind === 'exam' ? courseName(courseOf(next.course)) : next.title}</strong></span>
-    <span>${date(next.date, { weekday: 'long', day: 'numeric', month: 'long' })}${next.time ? ` · ${time(next.time)}` : ''}</span></div>`;
+    <span>${date(next.date, { weekday: 'long', day: 'numeric', month: 'long' })}${next.time ? ` · ${time(next.time)}` : ''}</span>
+    ${ready?.total ? html`<div class="countdown-revise"><span>${t('revise.title')}: ${t('revise.count', { done: ready.done.length, total: ready.total })}</span>
+      <div class="bar"><span style="width:${ready.percent}%"></span></div></div>` : ''}</div>`;
 }
 
 function chart() {

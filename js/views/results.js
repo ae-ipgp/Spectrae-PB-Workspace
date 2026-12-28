@@ -1,9 +1,10 @@
 // Examination results for PPISMP and PISMP: totals, trend, rankings and result slips.
 import { html } from '../core/html.js';
-import { summarize, gpaOf, pointsFor, isFail, nextSlot, countedCredits, intakeOf, PROGRAMME_NAMES } from '../core/results.js';
+import { summarize, gpaOf, pointsFor, isFail, nextSlot, countedCredits, intakeOf, soFar, neededAverage, currentSlot, PROGRAMME_NAMES } from '../core/results.js';
+import { today } from '../core/dates.js';
 import { GRADE_SCALE, PROGRAMMES } from '../config.js';
 import { t } from '../i18n/index.js';
-import { store, save } from '../store.js';
+import { store, save, savePrefs } from '../store.js';
 import { deleteBlob } from '../services/files.js';
 import { queueTrash, clientId } from '../services/drive.js';
 import { importResults } from '../services/backup.js';
@@ -106,6 +107,66 @@ function scale() {
     </div>`;
 }
 
+/* ----- Target PNGK calculator ----- */
+const DEFAULT_CREDITS = 18;
+
+/** What the calculator is set to; choices are remembered on this device. */
+function goal() {
+  const saved = store.prefs.goal || {};
+  const program = PROGRAMME_NAMES.includes(saved.program) ? saved.program
+    : currentSlot(today())?.program || nextSlot(store.data.results)?.program || PROGRAMME_NAMES.at(-1);
+  const state = soFar(store.data.results, program);
+  return { program, state, target: saved.target ?? '3.50', credits: saved.credits || String(state.typicalCredits || DEFAULT_CREDITS) };
+}
+
+function answer({ state, target, credits }) {
+  if (!state.remaining) return html`<p class="muted">${t('goal.finished')}</p>`;
+  const perSemester = Number(credits);
+  const found = target === '' || !(perSemester > 0 && perSemester <= 40) ? null : neededAverage(state, perSemester * state.remaining, Number(target));
+  if (!found) return html`<p class="muted">${t('goal.invalid')}</p>`;
+  const tone = !found.reachable ? 'bad' : found.needed >= 3.67 ? 'warn' : 'ok';
+  const message = !found.reachable ? t('goal.outOfReach', { best: two(found.best) })
+    : found.needed <= 2 ? t('goal.passEnough')
+      : t('goal.aim', { grade: found.grade });
+  return html`<div class="goal-answer ${tone}">
+    <span>${t(state.remaining === 1 ? 'goal.needed.one' : 'goal.needed', { n: state.remaining })}</span>
+    <b>${found.reachable ? two(found.needed) : '> 4.00'}</b>
+    <p>${message}</p></div>`;
+}
+
+function calculator() {
+  const set = goal();
+  const bands = PROGRAMMES[set.program].classes.filter(band => band.min > 0);
+  return html`<section class="card goal-card">
+    <div class="card-head"><div><h2>${t('goal.title')}</h2><p>${t('goal.help')}</p></div></div>
+    <div class="goal-fields">
+      <div class="field"><label for="goal-program">${t('result.programme')}</label>
+        <select class="input" id="goal-program" data-change="goal-program">${PROGRAMME_NAMES.map(name => html`<option value="${name}" ${set.program === name ? 'selected' : ''}>${name}</option>`)}</select></div>
+      <div class="field"><label for="goal-target">${t('goal.target')}</label>
+        <input class="input" id="goal-target" data-input="goal-target" type="number" min="0" max="4" step="0.01" inputmode="decimal" value="${set.target}"></div>
+      <div class="field"><label for="goal-credits">${t('goal.credits')}</label>
+        <input class="input" id="goal-credits" data-input="goal-credits" type="number" min="1" max="40" step="1" inputmode="numeric" value="${set.credits}"></div>
+    </div>
+    <div class="row">${bands.map(band => html`<button type="button" class="btn sm" data-action="goal-preset" data-value="${band.min.toFixed(2)}">${t(`standing.${band.key}`)} ${band.min.toFixed(2)}</button>`)}</div>
+    <div id="goal-answer" aria-live="polite">${answer(set)}</div>
+    <p class="help">${set.state.credits ? t('goal.base', { points: two(set.state.points), credits: set.state.credits }) : t('goal.noBase')}${set.state.complete ? '' : ` ${t('goal.incomplete')}`}</p>
+  </section>`;
+}
+
+const remember = patch => savePrefs({ goal: { ...store.prefs.goal, ...patch } });
+function retype(key, value) {
+  remember({ [key]: value });
+  document.getElementById('goal-answer').innerHTML = answer(goal()).toString();
+}
+export const inputs = {
+  'goal-target': element => retype('target', element.value),
+  'goal-credits': element => retype('credits', element.value)
+};
+export const changes = {
+  // Each programme has its own credits, so go back to its usual number.
+  'goal-program': (element, rerender) => { remember({ program: element.value, credits: '' }); rerender(); }
+};
+
 /** A subject whose course is marked elective says so too. */
 function subjectName(subject) {
   const course = store.data.courses.find(c => c.id.toUpperCase() === subject.code.toUpperCase());
@@ -152,6 +213,7 @@ export function render() {
     ${!results.length ? empty(t('result.none'), t('result.noneHelp'), html`<button type="button" class="btn sm" data-action="add-result">${t('result.add')}</button>`, 'award') : ''}
     ${latestFirst.map(overview)}
     ${results.length && slot ? upNext(slot) : ''}
+    ${calculator()}
     ${summary.semesters.length ? html`<div class="result-grid">
         ${summary.ranking.length ? trend(summary.semesters) : ''}
         ${summary.grades.length ? grades(summary.grades) : ''}
@@ -210,5 +272,6 @@ export const actions = {
   'edit-result': button => openResultForm(button.dataset.id),
   'add-result-file': button => openResultForm(button.dataset.id, { focusFiles: true }),
   'delete-result': button => removeResult(button.dataset.id),
-  'import-results': chooseImport
+  'import-results': chooseImport,
+  'goal-preset': (button, rerender) => { remember({ target: button.dataset.value }); rerender(); }
 };

@@ -115,6 +115,7 @@ export function formatTopics(topics) {
 }
 
 export function normalizeExam(x) {
+  const topics = normalizeTopics(x.topics);
   return {
     ...x,
     date: isDate(x.date) ? x.date : '',
@@ -123,8 +124,17 @@ export function normalizeExam(x) {
     venue: text(x.venue, 160), notes: text(x.notes, 2000),
     status: x.status === 'completed' ? 'completed' : 'pending',
     links: normalizeLinks(x.links),
-    topics: normalizeTopics(x.topics)
+    topics,
+    // Topics already revised; one removed from the exam no longer counts.
+    revised: normalizeTopics(x.revised).filter(n => topics.includes(n))
   };
+}
+
+/** How far revision has got for an exam. */
+export function revision(exam) {
+  const topics = normalizeTopics(exam.topics);
+  const done = normalizeTopics(exam.revised).filter(n => topics.includes(n));
+  return { topics, done, total: topics.length, percent: topics.length ? Math.round((done.length / topics.length) * 100) : 0 };
 }
 
 export function normalizeDocument(d) {

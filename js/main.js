@@ -279,8 +279,8 @@ const actions = {
   }
 };
 
-const inputs = { ...tasks.inputs, ...documents.inputs, ...resultInputs };
-const changes = { ...tasks.changes, ...documents.changes, ...settings.changes, ...resultChanges };
+const inputs = { ...tasks.inputs, ...documents.inputs, ...results.inputs, ...resultInputs };
+const changes = { ...tasks.changes, ...documents.changes, ...settings.changes, ...results.changes, ...resultChanges };
 
 function wireEvents() {
   document.addEventListener('click', event => {
