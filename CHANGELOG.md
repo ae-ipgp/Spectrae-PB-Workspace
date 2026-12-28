@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.6 - Bad records no longer blank a page
+**Fixed**
+- A date that does not exist (such as 30 February) in imported or synced records no longer blanks the Overview, Tasks and Courses pages; it is treated as no date.
+- Records with missing details no longer show the word "undefined".
+
 ## 5.5 - Icon badge
 **Added**
 - The installed app's icon shows how many reminders are waiting, on devices that support it.

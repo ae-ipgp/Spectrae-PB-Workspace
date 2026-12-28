@@ -2,7 +2,13 @@
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export const isDate = s => typeof s === 'string' && DATE.test(s);
+/** A date that exists: "2026-02-30" has the right shape but would break date formatting. */
+export const isDate = s => {
+  if (typeof s !== 'string' || !DATE.test(s)) return false;
+  const [y, m, d] = s.split('-').map(Number);
+  const real = new Date(Date.UTC(y, m - 1, d));
+  return real.getUTCMonth() === m - 1 && real.getUTCDate() === d;
+};
 export const isTime = s => typeof s === 'string' && TIME.test(s);
 
 export function dateKey(date) {

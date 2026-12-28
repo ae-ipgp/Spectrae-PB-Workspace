@@ -70,7 +70,7 @@ function list() {
   // Files whose course is gone (removed on another device) stay reachable.
   const known = new Set(store.data.courses.map(c => c.id));
   const lost = [...new Set(currentDocuments(store.data).map(d => d.course))].filter(id => !known.has(id));
-  const all = [...store.data.courses, ...lost.map(courseOf)];
+  const all = [...store.data.courses, ...lost.map(id => ({ ...courseOf(id), id }))];
   const courses = all
     .filter(c => filters.course === 'all' || c.id === filters.course)
     .filter(c => !query || documents.some(d => d.course === c.id));

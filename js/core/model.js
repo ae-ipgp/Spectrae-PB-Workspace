@@ -69,7 +69,7 @@ const hex = (value, fallback) => (/^#[0-9a-f]{3,8}$/i.test(value || '') ? value 
 export function normalizeCourse(c, index = 0) {
   const [color, soft] = COURSE_COLORS[index % COURSE_COLORS.length];
   return {
-    ...c, lecturer: text(c.lecturer, 160), color: hex(c.color, color), soft: hex(c.soft, soft),
+    ...c, id: String(c.id), name: String(c.name ?? ''), lecturer: text(c.lecturer, 160), color: hex(c.color, color), soft: hex(c.soft, soft),
     classroom: safeUrl(c.classroom), elective: Boolean(c.elective)
   };
 }
@@ -87,6 +87,8 @@ export function normalizeTask(t) {
   const submitted = typeof t.submitted === 'boolean' ? t.submitted : t.status === 'submitted';
   const task = {
     ...t, completed, submitted,
+    title: String(t.title ?? ''), course: String(t.course ?? ''),
+    type: TASK_TYPES.includes(t.type) ? t.type : 'Lain-lain',
     status: submitted ? 'submitted' : completed ? 'completed' : 'pending',
     due: isDate(t.due) ? t.due : '',
     dueTime: isTime(t.dueTime) ? t.dueTime : '',
@@ -121,6 +123,7 @@ export function normalizeExam(x) {
   const topics = normalizeTopics(x.topics);
   return {
     ...x,
+    course: String(x.course ?? ''),
     date: isDate(x.date) ? x.date : '',
     time: isTime(x.time) ? x.time : '',
     endTime: isTime(x.endTime) ? x.endTime : '',
@@ -142,7 +145,7 @@ export function revision(exam) {
 
 export function normalizeDocument(d) {
   return {
-    id: String(d.id), course: String(d.course),
+    id: String(d.id), course: String(d.course ?? ''),
     category: d.resultId ? RESULT_CATEGORY : DOC_CATEGORIES.includes(d.category) ? d.category : 'pb',
     name: text(d.name, 240) || 'file', size: Number(d.size) || 0,
     mime: text(d.mime, 120) || 'application/octet-stream', notes: text(d.notes, 240),
