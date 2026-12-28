@@ -62,6 +62,8 @@ function results() {
 }
 
 export function render() {
+  // A course that was renamed, deleted or archived must not keep hiding every task.
+  if (filters.course !== 'all' && !store.data.courses.some(c => c.id === filters.course)) filters.course = 'all';
   const n = counts(store.data.tasks);
   const view = store.prefs.taskView;
   return html`${pageHead(t('nav.tasks'), t('task.summary', { open: n.remaining, done: n.done, sent: n.submitted }),

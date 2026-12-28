@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2 - Small fixes
+**Fixed**
+- An app left open overnight now moves on to the new day.
+- The task list no longer looks empty after the course you were filtering by is renamed, deleted or archived.
+- "Sign out and remove" now says why when the backup cannot be made, and removes nothing.
+
 ## 5.1 - Spectrae, and the cap is back
 **Changed**
 - The app is now called Spectrae: PB Workspace.

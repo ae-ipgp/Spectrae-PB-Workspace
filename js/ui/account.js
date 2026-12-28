@@ -147,7 +147,8 @@ export const accountActions = {
       confirm: t('account.signOutWipe')
     });
     if (!ok) return;
-    await exportBackup();
+    // Without a backup nothing is removed, and the reason is shown.
+    try { await exportBackup(); } catch (error) { return toast(error.message); }
     await logout({ wipe: true });
     toast(t('toast.signedOut'));
   },

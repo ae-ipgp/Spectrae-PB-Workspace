@@ -85,7 +85,9 @@ function frame(page, view) {
 }
 
 let lastPage = '';
+let renderedDay = '';
 function render() {
+  renderedDay = today();
   const page = currentPage();
   const root = document.getElementById('app');
   // Redrawing must not steal the cursor from whatever is being typed in.
@@ -235,6 +237,13 @@ function search() {
   });
 }
 
+/** An app left open overnight must not keep showing yesterday's dates. */
+function checkNewDay() {
+  if (document.hidden || today() === renderedDay) return;
+  render();
+  renderFocus();
+}
+
 /* ---------- Events ---------- */
 let refreshing = false;
 async function refreshApp() {
@@ -327,7 +336,7 @@ function wireEvents() {
     if (name) changes[name]?.(event.target, render);
   });
   document.addEventListener('keydown', event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (dismissModal()) search(); }
+    if ((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'k') { event.preventDefault(); if (dismissModal()) search(); }
     else if (event.key === 'Escape' && modalOpen()) dismissModal();
     else trapFocus(event);
   });
@@ -369,6 +378,9 @@ async function start() {
   window.addEventListener('focus', checkDrive);
   document.addEventListener('visibilitychange', checkDrive);
   setInterval(checkDrive, DRIVE_CHECK);
+  document.addEventListener('visibilitychange', checkNewDay);
+  window.addEventListener('focus', checkNewDay);
+  setInterval(checkNewDay, 60 * 1000);
   await migrateDocuments();
   // The cloud library is a deferred script, which has run by the time modules execute.
   await bootSync();

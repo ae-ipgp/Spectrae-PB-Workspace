@@ -4,7 +4,7 @@ Aplikasi web untuk mengurus **Pentaksiran Berterusan**, peperiksaan, keputusan, 
 
 Setiap pengguna memilih kampus IPG (27 kampus) dan tahun ambilan sendiri dalam Tetapan.
 
-Laman: <https://aepb-workspace.vercel.app>
+Laman: <https://spectrae.vercel.app>
 
 ## Ciri utama
 
@@ -28,7 +28,7 @@ Alamat Supabase, kunci *publishable* dan Google Client ID sudah ada dalam [`js/c
 1. **Supabase → SQL Editor:** jalankan seluruh [`supabase.sql`](supabase.sql) (versi 4.1). Jalankan semula walaupun anda sudah menjalankan versi 4.0, jika tidak keputusan peperiksaan tidak disegerakkan. Data sedia ada kekal.
 2. **Supabase → Authentication → Sign In / Providers → Google:** hidupkan, dan masukkan Client ID dalam ruangan *Client IDs*.
 3. **Supabase → Authentication → URL Configuration:** *Site URL* = alamat laman.
-4. **Google Cloud → Credentials → OAuth Client:** tambah `https://aepb-workspace.vercel.app` sebagai *Authorized JavaScript origin* (dan `http://localhost:5173` jika mahu mencuba di komputer). Hidupkan **Google Drive API**.
+4. **Google Cloud → Credentials → OAuth Client:** tambah `https://spectrae.vercel.app` sebagai *Authorized JavaScript origin* (dan `http://localhost:5173` jika mahu mencuba di komputer). Hidupkan **Google Drive API**.
 5. **Supaya Google Drive kekal disambungkan:**
    - Vercel → Project → Settings → Environment Variables: tambah `GOOGLE_CLIENT_SECRET` (daripada OAuth Client yang sama), kemudian *Redeploy*.
    - Google Cloud → OAuth consent screen (*Audience*): tukar status daripada *Testing* kepada **In production**. Dalam mod *Testing*, sambungan tamat selepas 7 hari.
