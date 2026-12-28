@@ -196,9 +196,9 @@ export function normalizeData(value = {}) {
     results: list('results').map(normalizeResult),
     semesters: list('semesters').map(s => ({
       id: String(s.id), name: text(s.name, 60), archivedAt: s.archivedAt || '',
-      courses: (s.courses || []).filter(hasId).map(normalizeCourse),
-      tasks: (s.tasks || []).filter(hasId).map(normalizeTask),
-      exams: (s.exams || []).filter(hasId).map(normalizeExam)
+      courses: (Array.isArray(s.courses) ? s.courses : []).filter(hasId).map(normalizeCourse),
+      tasks: (Array.isArray(s.tasks) ? s.tasks : []).filter(hasId).map(normalizeTask),
+      exams: (Array.isArray(s.exams) ? s.exams : []).filter(hasId).map(normalizeExam)
     }))
   };
 }

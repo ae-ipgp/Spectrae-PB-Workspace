@@ -5,6 +5,7 @@ import { actionable, needsSubmission, linkLabel } from '../core/model.js';
 import { t, locale } from '../i18n/index.js';
 import { store } from '../store.js';
 import { icon } from './icons.js';
+import { PAGES, currentPage } from './router.js';
 
 /** The chosen campus, or a prompt to choose one. */
 export const campusName = () => store.data.profile.campus || t('settings.campusUnset');
@@ -28,9 +29,12 @@ export function relativeDay(days) {
 }
 
 export function pageHead(title, subtitle, actions) {
-  const name = store.data.profile.displayName;
-  return html`<div class="page-head"><div>
-      <p class="eyebrow">${name ? `${name} • ` : ''}${campusName()}</p>
+  const { displayName, campus } = store.data.profile;
+  // The dashboard greeting already says the name.
+  const who = [String(title).includes(displayName) ? '' : displayName, campus].filter(Boolean).join(' • ');
+  const glyph = PAGES.find(([page]) => page === currentPage())[1];
+  return html`<div class="page-head"><span class="head-mark" aria-hidden="true">${icon(glyph)}</span><div>
+      ${who ? html`<p class="eyebrow">${who}</p>` : ''}
       <h1>${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : ''}</div>
     ${actions ? html`<div class="head-actions">${actions}</div>` : ''}</div>`;
 }

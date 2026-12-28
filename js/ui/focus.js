@@ -1,6 +1,6 @@
 // Study focus timer (25 minutes focus, 5 minutes break). Survives reloads.
 import { html } from '../core/html.js';
-import { today } from '../core/dates.js';
+import { today, dateKey } from '../core/dates.js';
 import { t } from '../i18n/index.js';
 import { save, readJSON, writeJSON } from '../store.js';
 import { supported, permission } from '../services/notify.js';
@@ -44,7 +44,9 @@ function tick() {
   const finished = state.mode;
   if (finished === 'focus') {
     state.sessions++;
-    state.log[today()] = (state.log[today()] || 0) + 1;
+    // The day the session ended, even if the app is only opened again later.
+    const day = dateKey(new Date(state.end || Date.now()));
+    state.log[day] = (state.log[day] || 0) + 1;
   }
   const mode = finished === 'focus' ? 'break' : 'focus';
   Object.assign(state, { mode, left: LENGTH[mode], end: 0, open: true });
@@ -55,7 +57,7 @@ function tick() {
   const message = t(finished === 'focus' ? 'focus.doneFocus' : 'focus.doneBreak');
   toast(message);
   if (supported() && permission() === 'granted' && document.hidden) {
-    navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('PB Workspace', { body: message }));
+    navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('Spectra', { body: message }));
   }
 }
 

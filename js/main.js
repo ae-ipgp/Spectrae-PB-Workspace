@@ -43,41 +43,45 @@ function applyPreferences() {
   setLanguage(store.prefs.language);
   document.documentElement.lang = language();
   document.documentElement.dataset.theme = darkTheme() ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]').content = darkTheme() ? '#0a0f1f' : '#f3f4fb';
+  document.querySelector('meta[name="theme-color"]').content = darkTheme() ? '#0b0920' : '#f4f3fc';
   document.querySelector('.skip-link').textContent = t('common.skip');
 }
+
+const brand = () => html`<div class="brand"><img class="brand-mark" src="./icons/icon.svg?v=3" alt="">
+  <div><strong>Spectra</strong><small>PB Workspace</small></div></div>`;
+const languageName = () => (language() === 'ms' ? 'English' : 'Bahasa Melayu');
 
 function frame(page, view) {
   const current = name => (name === page ? 'page' : 'false');
   const count = alertRows().length;
   const status = syncLabel();
   const inMore = !TAB_PAGES.includes(page);
+  const tool = (action, name, label, extra = '') => html`<button type="button" class="icon-btn" data-action="${action}" aria-label="${label}" title="${label}">${name}${extra}</button>`;
   return html`<aside class="side">
-      <div class="brand"><img class="brand-mark" src="./icons/icon.svg" alt=""><div><strong>PB Workspace</strong><small>${campusName()}</small></div></div>
+      ${brand()}
+      <button type="button" class="search-trigger" data-action="search" aria-label="${t('search.title')}" title="${t('search.title')}">${icon('search')}<span>${t('search.title')}</span></button>
       <nav class="side-nav" aria-label="${t('nav.main')}">${PAGES.map(([name, glyph]) => html`
         <button type="button" class="nav-item ${name === page ? 'active' : ''}" data-action="nav" data-page="${name}" aria-current="${current(name)}" title="${t(`nav.${name}`)}">
-          ${icon(glyph)}<span>${t(`nav.${name}`)}</span>${name === 'tasks' && openCount() ? html`<span class="nav-badge">${openCount()}</span>` : ''}</button>`)}</nav>
-      <div class="side-foot"><div class="side-card"><strong>${t('focus.title')}</strong>${t('focus.help')}
-        <button type="button" class="btn sm" data-action="focus-open">${icon('timer')}${t('focus.start')}</button></div></div>
+          ${icon(glyph)}<span>${t(`nav.${name}`)}</span>${name === 'tasks' && openCount() ? html`<span class="nav-badge">${openCount()}</span>` : ''}</button>`)}
+        <button type="button" class="nav-item" data-action="focus-open" title="${t('focus.title')}">${icon('timer')}<span>${t('focus.title')}</span></button></nav>
+      <div class="side-foot">
+        <button type="button" id="sync-chip" class="sync-chip ${status.tone}" data-action="account" aria-label="${t('account.title')}: ${status.text}" title="${status.text}"><span class="sync-icon">${icon(status.icon)}<i></i></span><span class="sync-text">${status.text}</span></button>
+        <div class="dock-tools">
+          ${tool('alerts', icon('bell'), `${t('alerts.title')} (${count})`, count ? html`<span class="dot">${count}</span>` : '')}
+          ${tool('toggle-language', language() === 'ms' ? 'EN' : 'BM', languageName())}
+          ${tool('toggle-theme', icon(darkTheme() ? 'sun' : 'moon'), t('settings.theme'))}
+          ${tool('refresh-app', icon('refresh'), t('app.refresh'))}
+        </div>
+      </div>
     </aside>
     <div class="main">
-      <header class="top">
-        <img class="brand-mark top-brand" src="./icons/icon.svg" alt="">
-        <button type="button" class="search-trigger" data-action="search" aria-label="${t('search.title')}">${icon('search')}<span>${t('search.placeholder')}</span></button>
-        <div class="top-actions">
-          <button type="button" class="icon-btn" data-action="refresh-app" aria-label="${t('app.refresh')}" title="${t('app.refresh')}">${icon('refresh')}</button>
-          <button type="button" id="sync-chip" class="sync-chip ${status.tone}" data-action="account" aria-label="${t('account.title')}: ${status.text}" title="${status.text}"><span class="sync-icon">${icon(status.icon)}<i></i></span><span class="sync-text">${status.text}</span></button>
-          <button type="button" class="icon-btn" data-action="alerts" aria-label="${t('alerts.title')} (${count})" title="${t('alerts.title')}">${icon('bell')}${count ? html`<span class="dot">${count}</span>` : ''}</button>
-          <button type="button" class="icon-btn" data-action="toggle-language" aria-label="Bahasa / Language" title="Bahasa / Language">${language() === 'ms' ? 'EN' : 'BM'}</button>
-          <button type="button" class="icon-btn" data-action="toggle-theme" aria-label="${t('settings.theme')}" title="${t('settings.theme')}">${icon(darkTheme() ? 'sun' : 'moon')}</button>
-        </div>
-      </header>
+      <header class="top">${brand()}</header>
       <main class="content" id="main" tabindex="-1">${view.render()}</main>
     </div>
     <button type="button" class="fab" data-action="quick-add" aria-label="${t('common.add')}" ${page === 'settings' ? 'hidden' : ''}>${icon('plus')}</button>
     <nav class="tabbar" aria-label="${t('nav.main')}">${PAGES.filter(([name]) => TAB_PAGES.includes(name)).map(([name, glyph]) => html`
       <button type="button" class="${name === page ? 'active' : ''}" data-action="nav" data-page="${name}" aria-current="${current(name)}">${icon(glyph)}<span>${t(`nav.${name}`)}</span></button>`)}
-      <button type="button" class="${inMore ? 'active' : ''}" data-action="more">${icon('more')}<span>${t('nav.more')}</span></button></nav>`;
+      <button type="button" class="${inMore ? 'active' : ''}" data-action="more" data-tone="${status.tone}">${icon('more')}<span>${t('nav.more')}</span>${count ? html`<b aria-label="${t('alerts.title')}: ${count}">${count}</b>` : ''}</button></nav>`;
 }
 
 let lastPage = '';
@@ -90,6 +94,8 @@ function render() {
     id: active.id, data: Object.entries(active.dataset),
     start: active.selectionStart, end: active.selectionEnd, value: active.value
   };
+  // Each page has its own colour.
+  document.documentElement.dataset.page = page;
   root.classList.toggle('no-anim', page === lastPage);
   root.innerHTML = frame(page, VIEWS[page]).toString();
   if (focus && page === lastPage) {
@@ -104,7 +110,7 @@ function render() {
   }
   if (page !== lastPage) {
     root.querySelectorAll('[data-count]').forEach(countUp);
-    document.title = `${t(`nav.${page}`)} · PB Workspace`;
+    document.title = `${t(`nav.${page}`)} · Spectra: PB Workspace`;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   lastPage = page;
@@ -114,6 +120,8 @@ function render() {
 }
 
 function updateStatus() {
+  const more = document.querySelector('.tabbar [data-action="more"]');
+  if (more) more.dataset.tone = syncLabel().tone;
   const chip = document.getElementById('sync-chip');
   if (!chip) return;
   const status = syncLabel();
@@ -178,12 +186,29 @@ function openAlerts() {
 }
 
 function openMore() {
+  const count = alertRows().length;
+  const tool = (action, mark, label, extra = '') => html`<button type="button" data-action="${action}"><i>${mark}</i><span>${label}</span>${extra}</button>`;
   openModal({
     title: t('nav.more'),
-    body: html`<div class="more-grid">${PAGES.filter(([name]) => !TAB_PAGES.includes(name)).map(([name, glyph]) => html`
-      <button type="button" class="btn" data-action="nav" data-page="${name}">${icon(glyph)}${t(`nav.${name}`)}</button>`)}
-      <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button></div>`
+    body: html`<div class="more-tools">
+        ${tool('search', icon('search'), t('search.title'))}
+        ${tool('alerts', icon('bell'), t('alerts.title'), count ? html`<b>${count}</b>` : '')}
+        ${tool('account', icon(syncLabel().icon), syncLabel().text)}
+        ${tool('toggle-language', language() === 'ms' ? 'EN' : 'BM', languageName())}
+        ${tool('toggle-theme', icon(darkTheme() ? 'sun' : 'moon'), t(darkTheme() ? 'theme.light' : 'theme.dark'))}
+        ${tool('refresh-app', icon('refresh'), t('app.refresh'))}
+      </div>
+      <div class="more-grid">${PAGES.filter(([name]) => !TAB_PAGES.includes(name)).map(([name, glyph]) => html`
+        <button type="button" class="btn" data-action="nav" data-page="${name}">${icon(glyph)}${t(`nav.${name}`)}</button>`)}
+        <button type="button" class="btn" data-action="focus-open">${icon('timer')}${t('focus.title')}</button></div>`
   });
+}
+
+/** Changing language or theme from the "More" sheet redraws the sheet too. */
+function fromSheet(button, patch) {
+  const inSheet = Boolean(button.closest('.more-tools'));
+  setPreference(patch);
+  if (inSheet) openMore();
 }
 
 function exportCalendar(events = calendarEvents(store.data, t('exam.final')), name = 'pb-workspace.ics') {
@@ -243,9 +268,9 @@ const actions = {
   search,
   alerts: openAlerts,
   more: openMore,
-  'refresh-app': refreshApp,
-  'toggle-language': () => { closeModal(); setPreference({ language: language() === 'ms' ? 'en' : 'ms' }); },
-  'toggle-theme': () => setPreference({ theme: darkTheme() ? 'light' : 'dark' }),
+  'refresh-app': () => { closeModal(); refreshApp(); },
+  'toggle-language': button => fromSheet(button, { language: language() === 'ms' ? 'en' : 'ms' }),
+  'toggle-theme': button => fromSheet(button, { theme: darkTheme() ? 'light' : 'dark' }),
   'set-language': button => setPreference({ language: button.dataset.value }),
   'set-theme': button => setPreference({ theme: button.dataset.value }),
   'add-task': () => openTaskForm(),

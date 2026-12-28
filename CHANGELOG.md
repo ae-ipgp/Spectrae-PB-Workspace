@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.0 - Spectra
+**Changed**
+- The app is now called Spectra: PB Workspace, with a new prism icon and loading screen.
+- Search, notifications, account, language, theme and refresh moved to the side dock (desktop) and to "Lagi" (phones).
+- Every page redesigned: its own colour, a new header and new cards, lists and dialogs.
+
+**Fixed**
+- The unfilled campus placeholder no longer appears above page titles.
+- Course cards say "pending" for work still to hand in, so it no longer reads against 100% progress.
+- The wrap-up card no longer praises a mostly unfinished semester, and counts of one read correctly.
+- Calendar events starting after 11 pm have a length; focus sessions count on the day they ended.
+- The focus timer no longer covers the add button on phones; a damaged backup no longer fails with a raw error.
+
 ## 4.13 - Wrap-up card, streaks and badges
 **Added**
 - Ending a semester shows a summary of what was finished; it can be reopened from the semester history.

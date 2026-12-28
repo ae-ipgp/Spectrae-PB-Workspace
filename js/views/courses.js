@@ -19,7 +19,6 @@ function card(course) {
     <div><h3>${courseName(course)}</h3><p class="muted">${course.lecturer || t('course.noLecturer')}</p></div>
     <div><div class="spread muted"><span>${t('course.progress')}</span><span>${done}/${tasks.length} · ${percent}%</span></div><div class="bar"><span style="width:${percent}%"></span></div></div>
     <div class="mini-stats">
-      <div><b>${done}/${tasks.length}</b><span>${t('task.completed')}</span></div>
       <div><b>${next ? date(next.due) : '—'}</b><span>${t('course.nextDue')}</span></div>
       <div><b>${files}</b><span>${t('course.files')}</span></div>
     </div>

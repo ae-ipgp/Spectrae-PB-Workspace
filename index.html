@@ -3,22 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f3f4fb">
+  <meta name="theme-color" content="#f4f3fc">
   <meta name="description" content="Pengurusan PB, peperiksaan, keputusan, kursus dan dokumen pelajar IPG.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="PB Workspace">
+  <meta name="apple-mobile-web-app-title" content="Spectra">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=2">
-  <link rel="icon" href="./icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
-  <link rel="icon" href="./icons/icon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=3">
+  <link rel="icon" href="./icons/favicon-32.png?v=3" sizes="32x32" type="image/png">
+  <link rel="icon" href="./icons/icon.svg?v=3" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Sora:wght@600..800&display=swap">
   <link rel="stylesheet" href="./css/splash.css">
   <script src="./js/splash.js"></script>
   <link rel="stylesheet" href="./css/base.css">
   <link rel="stylesheet" href="./css/components.css">
   <link rel="stylesheet" href="./css/pages.css">
   <link rel="stylesheet" href="./css/polish.css">
-  <title>PB Workspace</title>
+  <link rel="stylesheet" href="./css/spectra.css">
+  <title>Spectra: PB Workspace</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js" crossorigin="anonymous" defer></script>
   <script type="module" src="./js/main.js"></script>
@@ -26,21 +29,23 @@
 <body>
   <div class="splash" aria-hidden="true">
     <div class="splash-stage">
-      <div class="splash-mark">
-        <i class="splash-ring"></i>
-        <svg viewBox="0 0 512 512">
-          <defs><linearGradient id="splash-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a59e0"/><stop offset="1" stop-color="#9c5fd6"/></linearGradient></defs>
-          <g class="splash-tile"><rect width="512" height="512" rx="116" fill="url(#splash-g)"/></g>
-          <g class="splash-board"><polygon points="256,118 466,210 256,302 46,210" fill="#fff"/></g>
-          <g class="splash-base"><path d="M138 276 256 328 374 276V350Q256 436 138 350Z" fill="#e0e4ff"/></g>
-          <path class="splash-cord" d="M256 210 420 238V322" fill="none" stroke="#ffc857" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle class="splash-knot" cx="256" cy="210" r="20" fill="#ffc857"/>
-          <polygon class="splash-tassel" points="407,316 433,316 446,386 394,386" fill="#ffc857"/>
-        </svg>
-      </div>
-      <p class="splash-name"><span style="--i:0">P</span><span style="--i:1">B</span><span style="--i:2"> </span><span style="--i:3">W</span><span style="--i:4">o</span><span style="--i:5">r</span><span style="--i:6">k</span><span style="--i:7">s</span><span style="--i:8">p</span><span style="--i:9">a</span><span style="--i:10">c</span><span style="--i:11">e</span></p>
-      <p class="splash-line">Ruang kerja pelajar IPG</p>
-      <div class="splash-bar"><i></i></div>
+      <svg class="splash-optics" viewBox="0 0 400 270">
+        <path class="splash-beam" pathLength="1" d="M-200 178 L114 140"/>
+        <path class="splash-inner" pathLength="1" d="M114 140 L176 134"/>
+        <path class="splash-ray" style="--i:0" pathLength="1" d="M176 134 L292 52" stroke="#f0517a"/>
+        <text class="splash-word" style="--i:0" x="301" y="56" fill="#f0517a">Tugasan</text>
+        <path class="splash-ray" style="--i:1" pathLength="1" d="M176 134 L292 94" stroke="#ffb43a"/>
+        <text class="splash-word" style="--i:1" x="301" y="98" fill="#ffb43a">Peperiksaan</text>
+        <path class="splash-ray" style="--i:2" pathLength="1" d="M176 134 L292 136" stroke="#22c7a9"/>
+        <text class="splash-word" style="--i:2" x="301" y="140" fill="#22c7a9">Keputusan</text>
+        <path class="splash-ray" style="--i:3" pathLength="1" d="M176 134 L292 178" stroke="#3b8bff"/>
+        <text class="splash-word" style="--i:3" x="301" y="182" fill="#3b8bff">Kursus</text>
+        <path class="splash-ray" style="--i:4" pathLength="1" d="M176 134 L292 220" stroke="#8b5cff"/>
+        <text class="splash-word" style="--i:4" x="301" y="224" fill="#8b5cff">Dokumen</text>
+        <path class="splash-prism" pathLength="1" d="M142 68 L208 188 L76 188 Z"/>
+      </svg>
+      <p class="splash-name">Spectra</p>
+      <p class="splash-line">PB Workspace</p>
     </div>
   </div>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -49,6 +54,6 @@
   <div id="focus-root"></div>
   <div id="toast-root" role="status" aria-live="polite"></div>
   <input id="import-file" type="file" accept="application/json,.json" hidden>
-  <noscript>PB Workspace needs JavaScript.</noscript>
+  <noscript>Spectra: PB Workspace needs JavaScript.</noscript>
 </body>
 </html>

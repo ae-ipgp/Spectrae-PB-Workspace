@@ -18,7 +18,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => activeSemesterName();
 
-export const APP_VERSION = '4.13';
+export const APP_VERSION = '5.0';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -29,14 +29,14 @@ const setting = (title, text, control) => html`<div class="setting"><div><strong
 const choices = (action, current, options) => html`<div class="seg">${options.map(([value, label]) => html`
   <button type="button" data-action="${action}" data-value="${value}" aria-pressed="${String(current === value)}">${label}</button>`)}</div>`;
 const button = (action, label, name, extra = '') => html`<button type="button" class="btn sm ${extra}" data-action="${action}">${name ? icon(name) : ''}${label}</button>`;
-const group = (title, content) => html`<section class="card"><h2 style="margin-bottom:6px">${title}</h2>${content}</section>`;
+const group = (title, name, content) => html`<section class="card"><h2 class="settings-title">${icon(name)}${title}</h2>${content}</section>`;
 
 function reminders() {
   const state = !supported() ? t('remind.unsupported')
     : permission() === 'denied' ? t('remind.blocked')
       : t('remind.help');
   const on = store.prefs.reminders && permission() === 'granted';
-  return group(t('settings.reminders'), html`
+  return group(t('settings.reminders'), 'bell', html`
     ${setting(t('remind.notifications'), state, supported() ? button('toggle-reminders', t(on ? 'common.turnOff' : 'common.turnOn'), 'bell', on ? '' : 'primary') : '')}
     ${setting(t('remind.lead'), t('remind.leadHelp'), html`<select class="input" id="lead-days" data-change="lead-days" style="flex:0 0 auto;width:auto" aria-label="${t('remind.lead')}">
       ${[1, 2, 3, 5, 7, 14].map(n => html`<option value="${n}" ${store.prefs.leadDays === n ? 'selected' : ''}>${t('remind.days', { n })}</option>`)}</select>`)}
@@ -48,28 +48,28 @@ export function render() {
   const standalone = window.matchMedia('(display-mode: standalone)').matches;
   return html`${pageHead(t('nav.settings'), t('settings.subtitle'))}
     <div class="settings-grid">
-      ${group(t('settings.general'), html`
+      ${group(t('settings.general'), 'user', html`
         ${setting(t('settings.profile'), `${profile.displayName || '—'} · ${campusName()} · PPISMP ${intakeOf('PPISMP')} · PISMP ${intakeOf('PISMP')}`, button('edit-profile', t('common.edit'), 'edit'))}
         ${setting(t('settings.language'), '', choices('set-language', language(), [['ms', 'BM'], ['en', 'EN']]))}
         ${setting(t('settings.theme'), '', choices('set-theme', store.prefs.theme, [['light', t('theme.light')], ['dark', t('theme.dark')], ['auto', t('theme.auto')]]))}`)}
       ${reminders()}
-      ${group(t('settings.cloud'), html`
+      ${group(t('settings.cloud'), 'cloud', html`
         ${setting(t('account.title'), sync.user ? `${sync.user.email} · ${syncLabel().text}` : syncLabel().text, button('account', t(sync.user ? 'common.manage' : 'account.signIn'), 'cloud', sync.user ? '' : 'primary'))}
         ${builtInClient() ? '' : html`<details ${clientId() ? '' : 'open'}><summary>${t('account.advanced')}</summary>
           <div class="setting"><div><strong>Google OAuth Web Client ID</strong><p>${t('drive.setupHelp')}</p></div>
           <input class="input" id="client-id" value="${clientId()}" placeholder="123.apps.googleusercontent.com" aria-label="Google OAuth Web Client ID">
           ${button('save-client-id', t('common.save'), 'check')}</div></details>`}`)}
       ${drivePanel()}
-      ${group(t('settings.data'), html`
+      ${group(t('settings.data'), 'download', html`
         ${setting(t('data.export'), t('data.exportHelp'), button('export-backup', t('data.export'), 'download'))}
         ${setting(t('data.import'), t('data.importHelp'), button('import-backup', t('data.import'), 'upload'))}
         ${setting(t('semester.archive'), t('semester.archiveShort'), html`<button type="button" class="btn sm" data-action="nav" data-page="semesters">${icon('archive')}${t('nav.semesters')}</button>`)}
         ${setting(t('data.reset'), t('data.resetHelp', { name: semesterNow() }), button('reset-data', t('data.reset'), 'trash', 'danger'))}`)}
-      ${group(t('settings.app'), html`
+      ${group(t('settings.app'), 'gear', html`
         ${setting(t('app.install'), standalone ? t('app.installed') : t('app.installHelp'), installPrompt ? button('install-app', t('app.install'), 'download', 'primary') : '')}
         ${setting(t('app.offline'), navigator.serviceWorker?.controller ? t('app.offlineReady') : t('app.offlinePending'))}
         ${setting(t('app.shortcut'), t('app.shortcutHelp'))}
-        ${setting('PB Workspace', `${t('app.version')} ${APP_VERSION} · ${campusName()}`)}`)}
+        ${setting('Spectra: PB Workspace', `${t('app.version')} ${APP_VERSION} · ${campusName()}`)}`)}
     </div>`;
 }
 

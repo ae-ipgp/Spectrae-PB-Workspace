@@ -15,7 +15,7 @@ export function openWrapUp(semester, files, next) {
     title: t('wrap.title'),
     guard: false,
     body: html`<div class="wrap-hero"><i>${icon('award')}</i><h3>${semester.name}</h3>
-        <p>${s.tasks ? t('wrap.percent', { n: s.percent }) : t('wrap.noTasks')}</p></div>
+        <p>${s.tasks ? t(s.percent >= 50 ? 'wrap.percent' : 'wrap.percentLow', { n: s.percent }) : t('wrap.noTasks')}</p></div>
       <div class="wrap-stats">
         ${tile(`${s.done}/${s.tasks}`, t('wrap.tasks'))}
         ${tile(s.submitted, t('task.submitted'))}

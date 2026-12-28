@@ -1,4 +1,4 @@
-# PB Workspace — ruang kerja pelajar IPG
+# Spectra: PB Workspace — ruang kerja pelajar IPG
 
 Aplikasi web untuk mengurus **Pentaksiran Berterusan**, peperiksaan, keputusan, kursus, kalendar dan dokumen kursus. Antaramuka Bahasa Melayu dan Inggeris, mod cerah/gelap, dan boleh digunakan tanpa internet.
 

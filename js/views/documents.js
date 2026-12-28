@@ -41,7 +41,7 @@ export function drivePanel() {
       : connected ? (waiting ? t('drive.waiting', { n: waiting }) : t('drive.synced', { email: accountEmail() }))
         : waiting ? t('drive.connectToUpload', { n: waiting }) : t('drive.notConnected');
   const lasting = connected ? t(staysConnected() ? 'drive.stays' : 'drive.hourly') : '';
-  return html`<section class="card">
+  return html`<section class="card drive-card">
     <div class="spread"><div class="row">${icon('cloud')}<div><h3>Google Drive</h3><p class="muted">${status} ${lasting}</p></div></div>
       <div class="row">${!clientId() ? ''
         : connected ? html`${drive.error ? html`<button type="button" class="btn sm primary" data-action="drive-sync" ${drive.busy ? 'disabled' : ''}>${t('drive.retry')}</button>` : ''}
@@ -107,7 +107,7 @@ export async function openDocument(id, preview) {
   // Preview type comes from the extension only, so an uploaded HTML file is never run.
   const type = MIME[doc.name.split('.').pop().toLowerCase()];
   const tab = preview && type ? window.open('about:blank', '_blank') : null;
-  if (tab) { tab.opener = null; tab.document.title = 'PB Workspace'; tab.document.body.textContent = '…'; }
+  if (tab) { tab.opener = null; tab.document.title = 'Spectra'; tab.document.body.textContent = '…'; }
   try {
     let blob = await getBlob(id);
     if (!blob) {

@@ -45,7 +45,7 @@ export function render() {
         <button type="button" class="btn primary" data-action="archive-semester" ${data.tasks.length || data.exams.length || currentDocuments(data).length ? '' : 'disabled'}>${icon('archive')}${t('semester.archive')}</button></div>
     </section>
     <h2 class="group-title">${t('semester.history')}</h2>
-    ${data.semesters.length ? html`<div class="cards">${data.semesters.map(card)}</div>` : empty(t('semester.none'), t('semester.noneHelp'), null, 'archive')}`;
+    ${data.semesters.length ? html`<div class="cards timeline">${data.semesters.map(card)}</div>` : empty(t('semester.none'), t('semester.noneHelp'), null, 'archive')}`;
 }
 
 function view(id) {

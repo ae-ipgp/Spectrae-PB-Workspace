@@ -24,7 +24,8 @@ const compactTime = time => time.replace(':', '') + '00';
 
 function plusHours(time, hours) {
   const [h, m] = time.split(':').map(Number);
-  return `${String(Math.min(23, h + hours)).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  // An event starting after 11 pm ends at midnight's edge rather than having no length.
+  return h + hours > 23 ? '23:59' : `${String(h + hours).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
 /** events: {uid, title, date, time?, endTime?, location?, description?} */
