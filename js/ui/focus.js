@@ -6,6 +6,7 @@ import { save, readJSON, writeJSON } from '../store.js';
 import { supported, permission } from '../services/notify.js';
 import { toast } from './toast.js';
 import { icon } from './icons.js';
+import { currentPage } from './router.js';
 
 const KEY = 'pb-ws-focus';
 const LENGTH = { focus: 25 * 60, break: 5 * 60 };
@@ -53,11 +54,11 @@ function tick() {
   persist();
   renderFocus();
   // The dashboard shows the streak, so redraw it.
-  if (finished === 'focus' && ['', '#/'].includes(location.hash)) save();
+  if (finished === 'focus' && currentPage() === 'dashboard') save();
   const message = t(finished === 'focus' ? 'focus.doneFocus' : 'focus.doneBreak');
   toast(message);
   if (supported() && permission() === 'granted' && document.hidden) {
-    navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('Spectra', { body: message }));
+    navigator.serviceWorker?.getRegistration().then(r => r?.showNotification('Spectrae', { body: message }));
   }
 }
 

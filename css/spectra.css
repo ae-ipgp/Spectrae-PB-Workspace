@@ -1,4 +1,4 @@
-/* Spectra (5.0). Loaded last. One idea: light split by a prism.
+/* Spectrae (5.0). Loaded last. One idea: light split by a prism.
    Each page takes one colour of the spectrum, and the full beam marks the frame. */
 :root {
   --beam: linear-gradient(90deg, #f0517a, #ffb43a, #22c7a9, #3b8bff, #8b5cff);
@@ -41,7 +41,7 @@ h1, h2, h3, .stat strong, .countdown b, .result-tile strong, .goal-answer b, .st
 h1 { font-size: clamp(23px, 3.4vw, 34px); letter-spacing: -.03em; }
 h2 { font-weight: 700; }
 
-/* ----- Brand: Spectra over PB Workspace ----- */
+/* ----- Brand: Spectrae over PB Workspace ----- */
 .brand-mark { background: none; box-shadow: none; border-radius: 13px; }
 .brand { gap: 12px; }
 .brand strong { font-family: var(--display); font-size: 21px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
@@ -224,3 +224,17 @@ h2 { font-weight: 700; }
   .tabbar button { padding: 0; font-size: 10.5px; letter-spacing: -.02em; }
 }
 @media (min-width: 681px) { .page-head > div:not(.head-actions) { flex-basis: 300px; } }
+
+.task-meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.task-meta svg { width: 13px; height: 13px; }
+
+/* On phones the focus timer is a slim bar, so the page stays readable while it runs. */
+@media (max-width: 680px) {
+  .focus-widget { display: grid; grid-template-columns: 1fr auto auto; align-items: center; column-gap: 10px; padding: 10px 14px; border-radius: 20px; }
+  .focus-widget > .spread { display: contents; }
+  .focus-widget strong { grid-area: 1 / 1; font-size: 12px; }
+  .focus-widget .focus-time { grid-area: 2 / 1; text-align: left; font-size: 28px; }
+  .focus-widget > p { display: none; }
+  .focus-widget > .row { grid-area: 1 / 2 / 3 / 3; margin: 0; flex-wrap: nowrap; gap: 6px; }
+  .focus-widget .mini-btn { grid-area: 1 / 3 / 3 / 4; }
+}

@@ -47,8 +47,8 @@ function applyPreferences() {
   document.querySelector('.skip-link').textContent = t('common.skip');
 }
 
-const brand = () => html`<div class="brand"><img class="brand-mark" src="./icons/icon.svg?v=3" alt="">
-  <div><strong>Spectra</strong><small>PB Workspace</small></div></div>`;
+const brand = () => html`<div class="brand"><img class="brand-mark" src="./icons/icon.svg?v=4" alt="">
+  <div><strong>Spectrae</strong><small>PB Workspace</small></div></div>`;
 const languageName = () => (language() === 'ms' ? 'English' : 'Bahasa Melayu');
 
 function frame(page, view) {
@@ -110,7 +110,7 @@ function render() {
   }
   if (page !== lastPage) {
     root.querySelectorAll('[data-count]').forEach(countUp);
-    document.title = `${t(`nav.${page}`)} · Spectra: PB Workspace`;
+    document.title = `${t(`nav.${page}`)} · Spectrae: PB Workspace`;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   lastPage = page;

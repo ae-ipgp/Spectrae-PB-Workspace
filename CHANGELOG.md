@@ -1,5 +1,16 @@
 # Changelog
 
+## 5.1 - Spectrae, and the cap is back
+**Changed**
+- The app is now called Spectrae: PB Workspace.
+- The app icon is the graduation cap again, redrawn in the Spectra style.
+
+**Fixed**
+- Narrow task cards no longer start a line with a stray dot.
+- The study streak on the dashboard updates as soon as a focus session ends.
+- The loading screen uses English words when the app is in English.
+- The focus timer is a slim bar on phones.
+
 ## 5.0 - Spectra
 **Changed**
 - The app is now called Spectra: PB Workspace, with a new prism icon and loading screen.

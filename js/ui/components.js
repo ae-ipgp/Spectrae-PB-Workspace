@@ -62,7 +62,7 @@ export function taskCard(task) {
       aria-label="${t(task.completed ? 'task.unmarkDone' : 'task.markDone')}: ${task.title}" title="${t(task.completed ? 'task.unmarkDone' : 'task.markDone')}">${task.completed ? icon('check') : ''}</button>
     <div class="task-main">
       <button type="button" class="task-title" data-action="edit-task" data-id="${task.id}">${task.title}</button>
-      <div class="task-meta">${courseTag(task.course)}<span>${task.number || 'PB'}</span><span>· ${t(`type.${task.type}`)}</span>${task.group ? html`<span>· ${task.group}</span>` : ''}</div>
+      <div class="task-meta">${courseTag(task.course)}<span>${task.number || 'PB'} · ${t(`type.${task.type}`)}</span>${task.group ? html`<span>${icon('user')}${task.group}</span>` : ''}</div>
     </div>
     <div class="task-side">${dueChip(task)}
       <span class="muted">${done ? t('task.done') : relativeDay(days)}</span>

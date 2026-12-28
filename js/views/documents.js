@@ -107,7 +107,7 @@ export async function openDocument(id, preview) {
   // Preview type comes from the extension only, so an uploaded HTML file is never run.
   const type = MIME[doc.name.split('.').pop().toLowerCase()];
   const tab = preview && type ? window.open('about:blank', '_blank') : null;
-  if (tab) { tab.opener = null; tab.document.title = 'Spectra'; tab.document.body.textContent = '…'; }
+  if (tab) { tab.opener = null; tab.document.title = 'Spectrae'; tab.document.body.textContent = '…'; }
   try {
     let blob = await getBlob(id);
     if (!blob) {

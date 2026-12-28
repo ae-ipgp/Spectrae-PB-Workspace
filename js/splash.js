@@ -7,6 +7,15 @@
     sessionStorage.setItem(SEEN, '1');
   } catch { /* storage blocked: just show it */ }
 
+  // The loading screen is written in Malay; swap its words for people who use English.
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      if (JSON.parse(localStorage.getItem('pb-workspace-ipg-preferences-v2'))?.language !== 'en') return;
+    } catch { return; }
+    const words = ['Tasks', 'Exams', 'Results', 'Courses', 'Documents'];
+    document.querySelectorAll('.splash-word').forEach((node, i) => { node.textContent = words[i]; });
+  });
+
   const skip = () => document.querySelector('.splash')?.classList.add('skip');
   document.addEventListener('pointerdown', skip, { once: true });
   document.addEventListener('keydown', skip, { once: true });

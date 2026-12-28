@@ -18,7 +18,7 @@ import { icon } from '../ui/icons.js';
 
 const semesterNow = () => activeSemesterName();
 
-export const APP_VERSION = '5.0';
+export const APP_VERSION = '5.1';
 let installPrompt = null;
 
 export function captureInstall(rerender) {
@@ -69,7 +69,7 @@ export function render() {
         ${setting(t('app.install'), standalone ? t('app.installed') : t('app.installHelp'), installPrompt ? button('install-app', t('app.install'), 'download', 'primary') : '')}
         ${setting(t('app.offline'), navigator.serviceWorker?.controller ? t('app.offlineReady') : t('app.offlinePending'))}
         ${setting(t('app.shortcut'), t('app.shortcutHelp'))}
-        ${setting('Spectra: PB Workspace', `${t('app.version')} ${APP_VERSION} · ${campusName()}`)}`)}
+        ${setting('Spectrae: PB Workspace', `${t('app.version')} ${APP_VERSION} · ${campusName()}`)}`)}
     </div>`;
 }
 
